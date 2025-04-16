@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询访客申请列表
+export function listApply(query) {
+  return request({
+    url: '/visitor/apply/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询访客申请详细
+export function getApply(applyId) {
+  return request({
+    url: '/visitor/apply/' + applyId,
+    method: 'get'
+  })
+}
+
+// 新增访客申请
+export function addApply(data) {
+  return request({
+    url: '/visitor/apply',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改访客申请
+export function updateApply(data) {
+  return request({
+    url: '/visitor/apply',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除访客申请
+export function delApply(applyId) {
+  return request({
+    url: '/visitor/apply/' + applyId,
+    method: 'delete'
+  })
+}

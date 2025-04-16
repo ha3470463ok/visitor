@@ -1,0 +1,107 @@
+package com.ruoyi.web.controller.visitor;
+
+import java.util.List;
+import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.annotation.Anonymous;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.visitor.domain.VisitorApply;
+import com.ruoyi.visitor.service.IVisitorApplyService;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+
+/**
+ * 访客申请Controller
+ * 
+ * @author shj
+ * @date 2025-04-16
+ */
+@RestController
+@RequestMapping("/visitor/apply")
+public class VisitorApplyController extends BaseController
+{
+    @Autowired
+    private IVisitorApplyService visitorApplyService;
+
+    /**
+     * 查询访客申请列表
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(VisitorApply visitorApply)
+    {
+        startPage();
+        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(visitorApply);
+        return getDataTable(list);
+    }
+
+    /**
+     * 导出访客申请列表
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:export')")
+    @Log(title = "访客申请", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, VisitorApply visitorApply)
+    {
+        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(visitorApply);
+        ExcelUtil<VisitorApply> util = new ExcelUtil<VisitorApply>(VisitorApply.class);
+        util.exportExcel(response, list, "访客申请数据");
+    }
+
+    /**
+     * 获取访客申请详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:query')")
+    @GetMapping(value = "/{applyId}")
+    public AjaxResult getInfo(@PathVariable("applyId") Long applyId)
+    {
+        return success(visitorApplyService.selectVisitorApplyByApplyId(applyId));
+    }
+
+    /**
+     * 新增访客申请
+     */
+    //@PreAuthorize("@ss.hasPermi('visitor:apply:add')")
+    @Log(title = "访客申请", businessType = BusinessType.INSERT)
+    @PostMapping
+    @Anonymous
+    public AjaxResult add(@RequestBody VisitorApply visitorApply)
+    {
+        return toAjax(visitorApplyService.insertVisitorApply(visitorApply));
+    }
+
+    /**
+     * 修改访客申请
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:edit')")
+    @Log(title = "访客申请", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody VisitorApply visitorApply)
+    {
+        return toAjax(visitorApplyService.updateVisitorApply(visitorApply));
+    }
+
+    /**
+     * 删除访客申请
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:remove')")
+    @Log(title = "访客申请", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{applyIds}")
+    public AjaxResult remove(@PathVariable Long[] applyIds)
+    {
+        return toAjax(visitorApplyService.deleteVisitorApplyByApplyIds(applyIds));
+    }
+}

@@ -218,6 +218,26 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- 在<dependencies>标签内添加 -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>1.18.30</version> <!-- 替换成最新的版本号 -->
+                <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>3.5.6</version> <!-- 请检查最新版本 -->
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>3.5.3.1</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
