@@ -2,18 +2,26 @@ package com.ruoyi.visitor.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyReviewMapper;
 import org.apache.commons.compress.utils.Lists;
 import org.hibernate.validator.constraints.pl.REGON;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.support.atomic.RedisAtomicLong;
 import org.springframework.stereotype.Service;
 import com.ruoyi.visitor.mapper.VisitorApplyMapper;
 import com.ruoyi.visitor.domain.VisitorApply;
@@ -39,6 +47,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     @Resource
     private VisitorApplyRecordMapper visitorApplyRecordMapper;
+
+    @Resource
+    private VisitorApplyConvert visitorApplyConvert;
+
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
     /**
      * 查询访客申请
@@ -71,14 +85,21 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     /**
      * 新增访客申请
      * 
-     * @param visitorApply 访客申请
+     * @param cmd 访客申请
      * @return 结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertVisitorApply(VisitorApply visitorApply)
+    public int insertVisitorApply(VisitorApplyAddCmd cmd)
     {
+        VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
+        RedisAtomicLong entityIdCounter = new RedisAtomicLong(".com.ruoyi.visitor."+ DateUtil.format(new Date(),"yyyy-MM-dd"), redisTemplate.getConnectionFactory());
+        entityIdCounter.expire(1, TimeUnit.DAYS);
+        Long counter = entityIdCounter.getAndIncrement();
+        String appolyCode = DateUtil.format(new Date(),"yyyyMMdd")+String.format("%04d",counter);
+        visitorApply.setApplyCode(appolyCode);
+        visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         return visitorApplyMapper.insert(visitorApply);
     }
 

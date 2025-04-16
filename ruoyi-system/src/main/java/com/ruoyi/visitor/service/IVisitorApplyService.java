@@ -1,6 +1,8 @@
 package com.ruoyi.visitor.service;
 
 import java.util.List;
+
+import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.domain.VisitorApply;
 
 /**
@@ -30,10 +32,10 @@ public interface IVisitorApplyService
     /**
      * 新增访客申请
      * 
-     * @param visitorApply 访客申请
+     * @param cmd 访客申请
      * @return 结果
      */
-    public int insertVisitorApply(VisitorApply visitorApply);
+    public int insertVisitorApply(VisitorApplyAddCmd cmd);
 
     /**
      * 修改访客申请

@@ -4,8 +4,12 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -29,6 +33,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * @author shj
  * @date 2025-04-16
  */
+@Api("访客预约管理")
 @RestController
 @RequestMapping("/visitor/apply")
 public class VisitorApplyController extends BaseController
@@ -75,12 +80,13 @@ public class VisitorApplyController extends BaseController
      * 新增访客申请
      */
     //@PreAuthorize("@ss.hasPermi('visitor:apply:add')")
-    @Log(title = "访客申请", businessType = BusinessType.INSERT)
+    @ApiOperation("临时访客申请")
+    //@Log(title = "访客申请", businessType = BusinessType.INSERT)
     @PostMapping
     @Anonymous
-    public AjaxResult add(@RequestBody VisitorApply visitorApply)
+    public AjaxResult add(@Validated @RequestBody VisitorApplyAddCmd cmd)
     {
-        return toAjax(visitorApplyService.insertVisitorApply(visitorApply));
+        return toAjax(visitorApplyService.insertVisitorApply(cmd));
     }
 
     /**
