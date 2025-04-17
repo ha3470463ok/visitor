@@ -1,5 +1,8 @@
 package com.ruoyi.common.enums;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 /**
  * 操作状态
  * 
@@ -15,12 +18,12 @@ public enum VisitorStatusEnum
     已完结("05", "已完结");
 
     private final String code;
-    private final String info;
+    private final String desc;
 
     VisitorStatusEnum(String code, String info)
     {
         this.code = code;
-        this.info = info;
+        this.desc = info;
     }
 
     public String getCode()
@@ -30,6 +33,21 @@ public enum VisitorStatusEnum
 
     public String getInfo()
     {
-        return info;
+        return desc;
+    }
+
+    public static VisitorStatusEnum getByCode(String code) {
+        return Arrays.stream(values()).filter(e -> Objects.equals(e.getCode(), code)).findFirst().orElse(null);
+    }
+
+    public static String getDescByCode(String code) {
+        return getDescByCode(code, null);
+    }
+
+    public static String getDescByCode(String code, String defaultStr) {
+        return Arrays.stream(values())
+                .filter(e -> Objects.equals(e.getCode(), code))
+                .findFirst()
+                .map(VisitorStatusEnum::getInfo).orElse(defaultStr);
     }
 }

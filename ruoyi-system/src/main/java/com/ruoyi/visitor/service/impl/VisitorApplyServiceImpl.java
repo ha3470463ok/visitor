@@ -9,14 +9,17 @@ import java.util.concurrent.TimeUnit;
 import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyReviewMapper;
+import com.ruoyi.visitor.vo.VisitorApplyVo;
 import org.apache.commons.compress.utils.Lists;
 import org.hibernate.validator.constraints.pl.REGON;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,17 +72,34 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     /**
      * 查询访客申请列表
      * 
-     * @param visitorApply 访客申请
+     * @param cmd 访客申请
      * @return 访客申请
      */
     @Override
-    public List<VisitorApply> selectVisitorApplyList(VisitorApply visitorApply)
+    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd)
     {
         LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
-        if(StringUtils.isNotEmpty(visitorApply.getStatus())){
-            qw.eq(VisitorApply::getStatus,visitorApply.getStatus());
+        if(StringUtils.isNotEmpty(cmd.getStatus())){
+            qw.eq(VisitorApply::getStatus,cmd.getStatus());
         }
-        return visitorApplyMapper.selectList(qw);
+        if(StringUtils.isNotEmpty(cmd.getApplyCode())){
+            qw.like(VisitorApply::getApplyCode,cmd.getApplyCode());
+        }
+        if(StringUtils.isNotEmpty(cmd.getVisitorName())){
+            qw.like(VisitorApply::getVisitorName,cmd.getVisitorName());
+        }
+        if(StringUtils.isNotEmpty(cmd.getCompany())){
+            qw.like(VisitorApply::getCompany,cmd.getCompany());
+        }
+        List<VisitorApply> list = visitorApplyMapper.selectList(qw);
+        if(CollectionUtils.isEmpty(list)){
+            return Lists.newArrayList();
+        }
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e->{
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+        });
+        return resultList;
     }
 
     /**

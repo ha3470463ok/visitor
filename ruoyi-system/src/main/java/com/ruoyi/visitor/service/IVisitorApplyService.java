@@ -3,7 +3,9 @@ package com.ruoyi.visitor.service;
 import java.util.List;
 
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.domain.VisitorApply;
+import com.ruoyi.visitor.vo.VisitorApplyVo;
 
 /**
  * 访客申请Service接口
@@ -24,10 +26,10 @@ public interface IVisitorApplyService
     /**
      * 查询访客申请列表
      * 
-     * @param visitorApply 访客申请
+     * @param cmd 访客申请
      * @return 访客申请集合
      */
-    public List<VisitorApply> selectVisitorApplyList(VisitorApply visitorApply);
+    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd);
 
     /**
      * 新增访客申请

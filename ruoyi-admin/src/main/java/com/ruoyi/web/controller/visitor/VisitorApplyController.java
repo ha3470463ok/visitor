@@ -5,6 +5,8 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.cmd.VisitorQueryCmd;
+import com.ruoyi.visitor.vo.VisitorApplyVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,10 +48,10 @@ public class VisitorApplyController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('visitor:apply:list')")
     @GetMapping("/list")
-    public TableDataInfo list(VisitorApply visitorApply)
+    public TableDataInfo list(VisitorQueryCmd cmd)
     {
         startPage();
-        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(visitorApply);
+        List<VisitorApplyVo> list = visitorApplyService.selectVisitorApplyList(cmd);
         return getDataTable(list);
     }
 
@@ -59,10 +61,10 @@ public class VisitorApplyController extends BaseController
     @PreAuthorize("@ss.hasPermi('visitor:apply:export')")
     @Log(title = "访客申请", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, VisitorApply visitorApply)
+    public void export(HttpServletResponse response, VisitorQueryCmd cmd)
     {
-        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(visitorApply);
-        ExcelUtil<VisitorApply> util = new ExcelUtil<VisitorApply>(VisitorApply.class);
+        List<VisitorApplyVo> list = visitorApplyService.selectVisitorApplyList(cmd);
+        ExcelUtil<VisitorApplyVo> util = new ExcelUtil<VisitorApplyVo>(VisitorApplyVo.class);
         util.exportExcel(response, list, "访客申请数据");
     }
 

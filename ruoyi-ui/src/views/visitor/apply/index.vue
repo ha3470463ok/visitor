@@ -17,82 +17,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="手机号码" prop="mobile">
-        <el-input
-          v-model="queryParams.mobile"
-          placeholder="请输入手机号码"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="来访人企业" prop="company">
         <el-input
           v-model="queryParams.company"
           placeholder="请输入来访人企业"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="身份证号码" prop="idCard">
-        <el-input
-          v-model="queryParams.idCard"
-          placeholder="请输入身份证号码"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="被访人手机" prop="intervieweeMobile">
-        <el-input
-          v-model="queryParams.intervieweeMobile"
-          placeholder="请输入被访人手机"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="被访人id" prop="intervieweeId">
-        <el-input
-          v-model="queryParams.intervieweeId"
-          placeholder="请输入被访人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="被访人部门" prop="intervieweeDept">
-        <el-input
-          v-model="queryParams.intervieweeDept"
-          placeholder="请输入被访人部门"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预约时间" prop="appointmentTime">
-        <el-date-picker clearable
-          v-model="queryParams.appointmentTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择预约时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="来访人数" prop="visitorNumber">
-        <el-input
-          v-model="queryParams.visitorNumber"
-          placeholder="请输入来访人数"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="来访事由" prop="reason">
-        <el-input
-          v-model="queryParams.reason"
-          placeholder="请输入来访事由"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="携带物品" prop="belongings">
-        <el-input
-          v-model="queryParams.belongings"
-          placeholder="请输入携带物品"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -151,16 +79,10 @@
 
     <el-table v-loading="loading" :data="applyList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="applyId" />
       <el-table-column label="申请单编号" align="center" prop="applyCode" />
       <el-table-column label="来访人姓名" align="center" prop="visitorName" />
       <el-table-column label="手机号码" align="center" prop="mobile" />
-      <el-table-column label="性别，0-男，1-女" align="center" prop="sex" />
       <el-table-column label="来访人企业" align="center" prop="company" />
-      <el-table-column label="身份证号码" align="center" prop="idCard" />
-      <el-table-column label="被访人手机" align="center" prop="intervieweeMobile" />
-      <el-table-column label="被访人id" align="center" prop="intervieweeId" />
-      <el-table-column label="被访人部门" align="center" prop="intervieweeDept" />
       <el-table-column label="预约时间" align="center" prop="appointmentTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.appointmentTime, '{y}-{m}-{d}') }}</span>
@@ -169,8 +91,7 @@
       <el-table-column label="来访人数" align="center" prop="visitorNumber" />
       <el-table-column label="来访事由" align="center" prop="reason" />
       <el-table-column label="携带物品" align="center" prop="belongings" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="审批状态" align="center" prop="status" />
+      <el-table-column label="审批状态" align="center" prop="statusCn" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
