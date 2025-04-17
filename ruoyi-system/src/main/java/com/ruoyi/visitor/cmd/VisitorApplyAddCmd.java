@@ -58,7 +58,6 @@ public class VisitorApplyAddCmd implements Serializable
 
     /** 被访人部门 */
     @ApiModelProperty("被访人部门")
-    @NotNull(message = "被访人所在部门不得为空！")
     private Long intervieweeDept;
 
     /** 预约时间 */

@@ -10,10 +10,13 @@ import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
@@ -56,6 +59,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     @Autowired
     private StringRedisTemplate redisTemplate;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     /**
      * 查询访客申请
@@ -116,10 +122,14 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         visitorApply.setCreateTime(DateUtils.getNowDate());
         RedisAtomicLong entityIdCounter = new RedisAtomicLong(".com.ruoyi.visitor."+ DateUtil.format(new Date(),"yyyy-MM-dd"), redisTemplate.getConnectionFactory());
         entityIdCounter.expire(1, TimeUnit.DAYS);
-        Long counter = entityIdCounter.getAndIncrement();
+        Long counter = entityIdCounter.incrementAndGet();
         String appolyCode = DateUtil.format(new Date(),"yyyyMMdd")+String.format("%04d",counter);
         visitorApply.setApplyCode(appolyCode);
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
+        SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
+        if(ObjectUtils.isNotEmpty(sysUser)){
+            visitorApply.setIntervieweeDept(sysUser.getDeptId());
+        }
         return visitorApplyMapper.insert(visitorApply);
     }
 
