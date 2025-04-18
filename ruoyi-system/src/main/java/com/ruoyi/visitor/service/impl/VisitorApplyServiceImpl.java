@@ -97,6 +97,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         if(StringUtils.isNotEmpty(cmd.getCompany())){
             qw.like(VisitorApply::getCompany,cmd.getCompany());
         }
+        qw.orderByDesc(VisitorApply::getCreateTime);
         List<VisitorApply> list = visitorApplyMapper.selectList(qw);
         if(CollectionUtils.isEmpty(list)){
             return Lists.newArrayList();

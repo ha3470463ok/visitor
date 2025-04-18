@@ -3,6 +3,8 @@ package com.ruoyi.web.controller.system;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.annotation.Anonymous;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -252,5 +254,23 @@ public class SysUserController extends BaseController
     public AjaxResult deptTree(SysDept dept)
     {
         return success(deptService.selectDeptTreeList(dept));
+    }
+
+    /**
+     * 获取部门人员树列表
+     */
+    @Anonymous
+    @GetMapping("/listDeptUserTree")
+    public AjaxResult listDeptUserTree(SysDept dept){
+        return success(deptService.listDeptUserTree(dept));
+    }
+
+    /**
+     * 获取用户信息
+     */
+    @Anonymous
+    @GetMapping("/getUserById/{userId}")
+    public AjaxResult getUserById(@PathVariable(value = "userId", required = false) Long userId){
+        return success(userService.selectUserById(userId));
     }
 }

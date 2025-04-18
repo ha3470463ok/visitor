@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.annotation.DataScope;
@@ -20,6 +22,9 @@ import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.service.ISysDeptService;
+import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
 
 /**
  * 部门管理 服务实现
@@ -29,11 +34,17 @@ import com.ruoyi.system.service.ISysDeptService;
 @Service
 public class SysDeptServiceImpl implements ISysDeptService
 {
-    @Autowired
+    @Resource
     private SysDeptMapper deptMapper;
 
-    @Autowired
+    @Resource
     private SysRoleMapper roleMapper;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
+
+    @Resource
+    private SysDeptMapper sysDeptMapper;
 
     /**
      * 查询部门管理数据
@@ -291,6 +302,36 @@ public class SysDeptServiceImpl implements ISysDeptService
     public int deleteDeptById(Long deptId)
     {
         return deptMapper.deleteDeptById(deptId);
+    }
+
+    @Override
+    public List<TreeSelect> listDeptUserTree(SysDept dept) {
+        List<SysDept> depts = sysDeptMapper.selectDeptList(dept);
+        List<TreeSelect> resultList = buildDeptTreeSelect(depts);
+        for(TreeSelect obj:resultList){
+            setUserChildren(obj);
+        }
+        return resultList;
+    }
+
+    // 递归插入用户列表
+    private void setUserChildren(TreeSelect obj) {
+        if(CollectionUtils.isEmpty(obj.getChildren())){
+            SysUser sysUser = new SysUser();
+            sysUser.setDeptId(obj.getId());
+            List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
+            List<TreeSelect> treeSelectList = sysUserList.stream().map(map->{
+                TreeSelect treeSelect = new TreeSelect();
+                treeSelect.setId(map.getUserId());
+                treeSelect.setLabel(map.getUserName());
+                return treeSelect;
+            }).collect(Collectors.toList());
+            obj.setChildren(treeSelectList);
+            //obj.setId(null);
+        }
+        for(TreeSelect select:obj.getChildren()){
+            setUserChildren(select);
+        }
     }
 
     /**

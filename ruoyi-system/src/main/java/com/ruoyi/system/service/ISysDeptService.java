@@ -121,4 +121,11 @@ public interface ISysDeptService
      * @return 结果
      */
     public int deleteDeptById(Long deptId);
+
+    /**
+     * 查询部门人员树列表
+     * @param dept
+     * @return
+     */
+    List<TreeSelect> listDeptUserTree(SysDept dept);
 }
