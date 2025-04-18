@@ -342,13 +342,15 @@ public class SysDeptServiceImpl implements ISysDeptService
         if(CollectionUtils.isEmpty(obj.getChildren())){
             SysUser sysUser = new SysUser();
             sysUser.setDeptId(obj.getId());
-            sysUser.setNickName(nickName);
+            if(StringUtils.isNotEmpty(nickName)){
+                sysUser.setNickName(nickName);
+            }
             List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
             if(!CollectionUtils.isEmpty(sysUserList)){
                 List<TreeSelect> treeSelectList = sysUserList.stream().map(map->{
                     TreeSelect treeSelect = new TreeSelect();
                     treeSelect.setId(map.getUserId());
-                    treeSelect.setLabel(map.getUserName());
+                    treeSelect.setLabel(map.getNickName());
                     return treeSelect;
                 }).collect(Collectors.toList());
                 obj.setChildren(treeSelectList);
