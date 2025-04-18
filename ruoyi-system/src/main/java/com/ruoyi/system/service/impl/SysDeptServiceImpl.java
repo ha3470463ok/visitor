@@ -1,11 +1,11 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.ruoyi.system.cmd.SysDeptTreeCmd;
 import com.ruoyi.system.mapper.SysUserMapper;
+import org.apache.commons.compress.utils.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.annotation.DataScope;
@@ -305,32 +305,58 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     @Override
-    public List<TreeSelect> listDeptUserTree(SysDept dept) {
-        List<SysDept> depts = sysDeptMapper.selectDeptList(dept);
+    public List<TreeSelect> listDeptUserTree(SysDeptTreeCmd cmd) {
+        List<SysDept> deptList = sysDeptMapper.selectDeptListWithUser(cmd);
+        if(CollectionUtils.isEmpty(deptList)){
+            return Lists.newArrayList();
+        }
+        Set<Long> deptIds = new HashSet<>();
+        for(SysDept obj:deptList){
+            deptIds.add(obj.getDeptId());
+            deptIds.addAll(Arrays.asList(obj.getAncestors().split(",")).stream().map(Long::parseLong).collect(Collectors.toList()));
+        }
+        List<SysDept> depts = sysDeptMapper.selectDeptListByIds(deptIds);
         List<TreeSelect> resultList = buildDeptTreeSelect(depts);
+        //设置所有部门信息为disable
         for(TreeSelect obj:resultList){
-            setUserChildren(obj);
+            setDisable(obj);
+        }
+        for(TreeSelect obj:resultList){
+            setUserChildren(obj,cmd.getNickName());
         }
         return resultList;
     }
 
+    // 递归设置部门禁用
+    private void setDisable(TreeSelect obj) {
+        obj.setDisabled(Boolean.TRUE);
+        if(!CollectionUtils.isEmpty(obj.getChildren())){
+            for(TreeSelect treeSelect : obj.getChildren()){
+                setDisable(treeSelect);
+            }
+        }
+    }
+
     // 递归插入用户列表
-    private void setUserChildren(TreeSelect obj) {
+    private void setUserChildren(TreeSelect obj,String nickName) {
         if(CollectionUtils.isEmpty(obj.getChildren())){
             SysUser sysUser = new SysUser();
             sysUser.setDeptId(obj.getId());
+            sysUser.setNickName(nickName);
             List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
-            List<TreeSelect> treeSelectList = sysUserList.stream().map(map->{
-                TreeSelect treeSelect = new TreeSelect();
-                treeSelect.setId(map.getUserId());
-                treeSelect.setLabel(map.getUserName());
-                return treeSelect;
-            }).collect(Collectors.toList());
-            obj.setChildren(treeSelectList);
-            //obj.setId(null);
-        }
-        for(TreeSelect select:obj.getChildren()){
-            setUserChildren(select);
+            if(!CollectionUtils.isEmpty(sysUserList)){
+                List<TreeSelect> treeSelectList = sysUserList.stream().map(map->{
+                    TreeSelect treeSelect = new TreeSelect();
+                    treeSelect.setId(map.getUserId());
+                    treeSelect.setLabel(map.getUserName());
+                    return treeSelect;
+                }).collect(Collectors.toList());
+                obj.setChildren(treeSelectList);
+            }
+        }else{
+            for(TreeSelect select:obj.getChildren()){
+                setUserChildren(select,nickName);
+            }
         }
     }
 

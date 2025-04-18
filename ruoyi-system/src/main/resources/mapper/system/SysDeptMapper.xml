@@ -86,8 +86,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	    <include refid="selectDeptVo"/>
 		where dept_name=#{deptName} and parent_id = #{parentId} and del_flag = '0' limit 1
 	</select>
-    
-    <insert id="insertDept" parameterType="com.ruoyi.common.core.domain.entity.SysDept">
+
+	<select id="selectDeptListWithUser" resultType="com.ruoyi.common.core.domain.entity.SysDept">
+		select a.* from sys_dept as a
+        join sys_user as b on a.dept_id = b.dept_id
+        <where>
+			<if test="nickName !=null and nickName !=''">
+				and b.nick_name like concat ('%',#{nickName},'%')
+			</if>
+		</where>
+	</select>
+	<select id="selectDeptListByIds" resultType="com.ruoyi.common.core.domain.entity.SysDept">
+		select * from sys_dept
+		where dept_id in
+		<foreach collection="list" item="name" open="(" separator="," close=")">
+			#{name}
+		</foreach>
+	</select>
+
+	<insert id="insertDept" parameterType="com.ruoyi.common.core.domain.entity.SysDept">
  		insert into sys_dept(
  			<if test="deptId != null and deptId != 0">dept_id,</if>
  			<if test="parentId != null and parentId != 0">parent_id,</if>
@@ -155,5 +172,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<delete id="deleteDeptById" parameterType="Long">
 		update sys_dept set del_flag = '2' where dept_id = #{deptId}
 	</delete>
+
+
 
 </mapper> 

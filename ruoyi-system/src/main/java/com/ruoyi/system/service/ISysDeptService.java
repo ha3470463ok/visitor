@@ -3,6 +3,7 @@ package com.ruoyi.system.service;
 import java.util.List;
 import com.ruoyi.common.core.domain.TreeSelect;
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.system.cmd.SysDeptTreeCmd;
 
 /**
  * 部门管理 服务层
@@ -124,8 +125,8 @@ public interface ISysDeptService
 
     /**
      * 查询部门人员树列表
-     * @param dept
+     * @param cmd
      * @return
      */
-    List<TreeSelect> listDeptUserTree(SysDept dept);
+    List<TreeSelect> listDeptUserTree(SysDeptTreeCmd cmd);
 }

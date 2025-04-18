@@ -5,18 +5,12 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.system.cmd.SysDeptTreeCmd;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -261,8 +255,8 @@ public class SysUserController extends BaseController
      */
     @Anonymous
     @GetMapping("/listDeptUserTree")
-    public AjaxResult listDeptUserTree(SysDept dept){
-        return success(deptService.listDeptUserTree(dept));
+    public AjaxResult listDeptUserTree(SysDeptTreeCmd cmd){
+        return success(deptService.listDeptUserTree(cmd));
     }
 
     /**
