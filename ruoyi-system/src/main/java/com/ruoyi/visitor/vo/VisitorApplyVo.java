@@ -45,8 +45,10 @@ public class VisitorApplyVo implements Serializable
 
     /** 性别，0-男，1-女 */
     @ApiModelProperty("性别")
-    @Excel(name = "性别，0-男，1-女")
     private Integer sex;
+
+    @Excel(name = "性别")
+    private String sexCn;
 
     /** 来访人企业 */
     @ApiModelProperty("来访人企业")
@@ -65,12 +67,13 @@ public class VisitorApplyVo implements Serializable
 
     /** 被访人id */
     @ApiModelProperty("被访人id")
-    @Excel(name = "被访人id")
     private Long intervieweeId;
+
+    @Excel(name = "被访人姓名")
+    private String intervieweeName;
 
     /** 被访人部门 */
     @ApiModelProperty("被访人部门")
-    @Excel(name = "被访人部门")
     private Long intervieweeDept;
 
     /** 预约时间 */
@@ -101,6 +104,7 @@ public class VisitorApplyVo implements Serializable
     private String statusCn;
 
     @ApiModelProperty("备注")
+    @Excel(name = "备注")
     private String remark;
 
     @ApiModelProperty("创建时间")
