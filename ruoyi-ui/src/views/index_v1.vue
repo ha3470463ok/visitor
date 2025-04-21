@@ -2,9 +2,15 @@
   <div class="dashboard-editor-container">
 
     <!-- <panel-group @handleSetLineChartData="handleSetLineChartData" /> -->
-
-    <el-row style="background:#fff;padding:16px 16px 0;margin-bottom:32px;">
-      <line-chart :chart-data="lineChartData" />
+    <el-row :gutter="20">
+      <el-col :span="24">
+        <div class="chart-wrapper" style="height: 24.5vw">
+        <div style="display: flex; width: 100%; position: relative">
+          <div style="font-weight: bold">访客申请月度统计</div>
+        </div>
+          <month-chart style="height: 100%" :chart-data="lineChartData" />
+        </div>
+      </el-col>
     </el-row>
 
     <!-- <el-row :gutter="32">
@@ -35,15 +41,14 @@ import LineChart from './dashboard/LineChart'
 import RaddarChart from './dashboard/RaddarChart'
 import PieChart from './dashboard/PieChart'
 import BarChart from './dashboard/BarChart'
-
-
-
+import MonthChart from './dashboard/MonthChart.vue'
+import { tjDailyNum } from "@/api/statistics/dashboard"
 
 
 const lineChartData = {
   newVisitis: {
-    expectedData: [100, 120, 161, 134, 105, 160, 165],
-    actualData: [120, 82, 91, 154, 162, 140, 145]
+    dateIndex: ['1','2','3','4','5','6','7','8','9','10'],
+    actualData: [120, 82, 91, 154, 162, 140, 145, 120, 130, 140]
   },
   messages: {
     expectedData: [200, 192, 120, 144, 160, 130, 140],
@@ -66,7 +71,8 @@ export default {
     LineChart,
     RaddarChart,
     PieChart,
-    BarChart
+    BarChart,
+    MonthChart
   },
   data() {
     return {
@@ -74,9 +80,24 @@ export default {
       
     }
   },
+  mounted() {
+    this.startVisitorTask();
+  },
   methods: {
     handleSetLineChartData(type) {
       this.lineChartData = lineChartData[type]
+    },
+    startVisitorTask(){
+      this.VisitorTodoCount();
+      setInterval(() => {
+        this.VisitorTodoCount();
+      }, 60000)
+    },
+    // 统计本月预约的每天数量
+    VisitorTodoCount(){
+      tjDailyNum().then((res) => {
+        this.lineChartData = res.data;
+      });
     }
   }
 }
@@ -91,6 +112,7 @@ export default {
   .chart-wrapper {
     background: #fff;
     padding: 16px 16px 0;
+    box-shadow: 0px 0px 10px rgb(224, 222, 222);
     margin-bottom: 32px;
   }
 }

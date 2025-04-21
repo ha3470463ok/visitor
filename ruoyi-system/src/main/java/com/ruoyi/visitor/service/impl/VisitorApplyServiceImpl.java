@@ -1,5 +1,7 @@
 package com.ruoyi.visitor.service.impl;
 
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
@@ -15,6 +17,7 @@ import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
+import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.domain.VisitorApply;
@@ -31,9 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -43,8 +44,7 @@ import java.util.concurrent.TimeUnit;
  * @date 2025-04-16
  */
 @Service
-public class VisitorApplyServiceImpl implements IVisitorApplyService 
-{
+public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Resource
     private VisitorApplyMapper visitorApplyMapper;
 
@@ -68,13 +68,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     /**
      * 查询访客申请
-     * 
+     *
      * @param applyId 访客申请主键
      * @return 访客申请
      */
     @Override
-    public VisitorApplyVo selectVisitorApplyByApplyId(Long applyId)
-    {
+    public VisitorApplyVo selectVisitorApplyByApplyId(Long applyId) {
         VisitorApply visitorApply = visitorApplyMapper.selectById(applyId);
         VisitorApplyVo visitorApplyVo = visitorApplyConvert.doToVo(visitorApply);
         SysUser sysUser = sysUserMapper.selectUserById(visitorApplyVo.getIntervieweeId());
@@ -86,41 +85,40 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     /**
      * 查询访客申请列表
-     * 
+     *
      * @param cmd 访客申请
      * @return 访客申请
      */
     @Override
-    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd)
-    {
+    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd) {
         LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
-        if("01".equals(cmd.getQueryType())){
-            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.驳回.getCode(),VisitorStatusEnum.已提交.getCode()));
-        }else if("02".equals(cmd.getQueryType())){
-            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.已审核.getCode(),VisitorStatusEnum.已放行.getCode()));
+        if ("01".equals(cmd.getQueryType())) {
+            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.驳回.getCode(), VisitorStatusEnum.已提交.getCode()));
+        } else if ("02".equals(cmd.getQueryType())) {
+            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已审核.getCode(), VisitorStatusEnum.已放行.getCode()));
         }
-        if(StringUtils.isNotEmpty(cmd.getStatus())){
-            qw.eq(VisitorApply::getStatus,cmd.getStatus());
+        if (StringUtils.isNotEmpty(cmd.getStatus())) {
+            qw.eq(VisitorApply::getStatus, cmd.getStatus());
         }
-        if(StringUtils.isNotEmpty(cmd.getApplyCode())){
-            qw.like(VisitorApply::getApplyCode,cmd.getApplyCode());
+        if (StringUtils.isNotEmpty(cmd.getApplyCode())) {
+            qw.like(VisitorApply::getApplyCode, cmd.getApplyCode());
         }
-        if(StringUtils.isNotEmpty(cmd.getVisitorName())){
-            qw.like(VisitorApply::getVisitorName,cmd.getVisitorName());
+        if (StringUtils.isNotEmpty(cmd.getVisitorName())) {
+            qw.like(VisitorApply::getVisitorName, cmd.getVisitorName());
         }
-        if(StringUtils.isNotEmpty(cmd.getCompany())){
-            qw.like(VisitorApply::getCompany,cmd.getCompany());
+        if (StringUtils.isNotEmpty(cmd.getCompany())) {
+            qw.like(VisitorApply::getCompany, cmd.getCompany());
         }
         qw.orderByDesc(VisitorApply::getCreateTime);
         List<VisitorApply> list = visitorApplyMapper.selectList(qw);
-        if(CollectionUtils.isEmpty(list)){
+        if (CollectionUtils.isEmpty(list)) {
             return Lists.newArrayList();
         }
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
-        resultList.forEach(e->{
+        resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
             SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
-            if(ObjectUtils.isNotEmpty(sysUser)){
+            if (ObjectUtils.isNotEmpty(sysUser)) {
                 e.setIntervieweeName(sysUser.getNickName());
             }
             e.setSexCn(SexEnum.getDescByCode(e.getSex()));
@@ -130,24 +128,23 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     /**
      * 新增访客申请
-     * 
+     *
      * @param cmd 访客申请
      * @return 结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertVisitorApply(VisitorApplyAddCmd cmd)
-    {
+    public int insertVisitorApply(VisitorApplyAddCmd cmd) {
         VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
-        RedisAtomicLong entityIdCounter = new RedisAtomicLong(".com.ruoyi.visitor."+ DateUtil.format(new Date(),"yyyy-MM-dd"), redisTemplate.getConnectionFactory());
+        RedisAtomicLong entityIdCounter = new RedisAtomicLong(".com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
         entityIdCounter.expire(1, TimeUnit.DAYS);
         Long counter = entityIdCounter.incrementAndGet();
-        String appolyCode = DateUtil.format(new Date(),"yyyyMMdd")+String.format("%04d",counter);
+        String appolyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
         visitorApply.setApplyCode(appolyCode);
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
-        if(ObjectUtils.isNotEmpty(sysUser)){
+        if (ObjectUtils.isNotEmpty(sysUser)) {
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
         }
         return visitorApplyMapper.insert(visitorApply);
@@ -155,45 +152,43 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
 
     /**
      * 修改访客申请
-     * 
+     *
      * @param visitorApply 访客申请
      * @return 结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int updateVisitorApply(VisitorApply visitorApply)
-    {
+    public int updateVisitorApply(VisitorApply visitorApply) {
         return visitorApplyMapper.updateById(visitorApply);
     }
 
     /**
      * 批量删除访客申请
-     * 
+     *
      * @param applyIds 需要删除的访客申请主键
      * @return 结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int deleteVisitorApplyByApplyIds(Long[] applyIds)
-    {
+    public int deleteVisitorApplyByApplyIds(Long[] applyIds) {
         return visitorApplyMapper.deleteBatchIds(Arrays.asList(applyIds));
     }
 
     /**
      * 删除访客申请信息
-     * 
+     *
      * @param applyId 访客申请主键
      * @return 结果
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int deleteVisitorApplyByApplyId(Long applyId)
-    {
+    public int deleteVisitorApplyByApplyId(Long applyId) {
         return visitorApplyMapper.deleteById(applyId);
     }
 
     /**
      * 预约单审批
+     *
      * @param cmd
      * @return
      */
@@ -201,34 +196,34 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     @Transactional(rollbackFor = Exception.class)
     public int audit(VisitorApplyAudit cmd) {
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
-        if(ObjectUtils.isEmpty(visitorApplyDb)){
+        if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单申请信息");
         }
-        if("01".equals(cmd.getType())){
-            if(!cmd.getReviewStatus()){
+        if ("01".equals(cmd.getType())) {
+            if (!cmd.getReviewStatus()) {
                 //不同意直接驳回
-                if(StringUtils.isEmpty(cmd.getReviewComment())){
+                if (StringUtils.isEmpty(cmd.getReviewComment())) {
                     throw new RuntimeException("审核状态为驳回的时候必须填写审核意见");
                 }
                 visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
                 //推送公众号消息
-            }else{
+            } else {
                 //同意流转给主管
-                visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
                 //生成二维码并推送公众号消息给访客以便出示
             }
-            //toDO 主管审核待定
-        }else if("02".equals(cmd.getType())){
-            if(!cmd.getReviewStatus()){
+            // 主管审批暂时不用这段逻辑，直接提交
+        } else if ("02".equals(cmd.getType())) {
+            if (!cmd.getReviewStatus()) {
                 //不同意直接驳回给被访人
-                if(StringUtils.isEmpty(cmd.getReviewComment())){
+                if (StringUtils.isEmpty(cmd.getReviewComment())) {
                     throw new RuntimeException("审核状态为驳回的时候必须填写审核意见");
                 }
                 visitorApplyDb.setStatus(VisitorStatusEnum.已提交.getCode());
-            }else{
+            } else {
                 visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
             }
-        }else{
+        } else {
             throw new RuntimeException("审核人员未知");
         }
         return visitorApplyMapper.updateById(visitorApplyDb);
@@ -237,15 +232,49 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int scanQrForAllow(String applyCode) {
-        VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode,applyCode));
-        if (ObjectUtils.isEmpty(visitorApplyDb)){
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode, applyCode));
+        if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
-        if(VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())){
+        if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
-        }else if(VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())){
+        } else if (VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
         }
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int submit(VisitorApplySubmit cmd) {
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
+        if (ObjectUtils.isEmpty(visitorApplyDb)) {
+            throw new RuntimeException("查询不到预约单记录信息");
+        }
+        visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+        return visitorApplyMapper.updateById(visitorApplyDb);
+    }
+
+    @Override
+    public Map<String, Object> tjDailyNum() {
+        Map<String, Object> map = new HashMap<>();
+        Long days = DateUtil.between(DateUtil.beginOfMonth(new Date()), DateUtil.beginOfMonth(DateUtil.nextMonth()), DateUnit.DAY);
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getCreateTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getCreateTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= days; i++) {
+            Date startTime = DateUtil.offset(DateUtil.beginOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
+            Date endTime = DateUtil.offset(DateUtil.endOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
+            long num = monthList.stream().filter(f -> f.getCreateTime().after(startTime) && f.getCreateTime().before(endTime)).count();
+            dateList.add(String.valueOf(i));
+            numList.add(num);
+        }
+        map.put("dateIndex", dateList);
+        map.put("actualData", numList);
+        return map;
+    }
+
 }

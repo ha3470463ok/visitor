@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
+import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import io.swagger.annotations.Api;
@@ -109,13 +110,23 @@ public class VisitorApplyController extends BaseController
     }
 
     /**
-     * 访客预约审批
+     * 被访人审批
      */
     @PreAuthorize("@ss.hasPermi('visitor:apply:audit')")
     @Log(title = "访客预约审批",businessType = BusinessType.UPDATE)
     @PostMapping("/audit")
     public AjaxResult audit(@RequestBody @Validated VisitorApplyAudit cmd){
         return toAjax(visitorApplyService.audit(cmd));
+    }
+
+    /**
+     * 主管批准
+     */
+    @PreAuthorize("@ss.hasPermi('visitor:apply:submit')")
+    @Log(title = "访客预约主管批准")
+    @PostMapping("/submit")
+    public AjaxResult submit(@RequestBody @Validated VisitorApplySubmit cmd){
+        return toAjax(visitorApplyService.submit(cmd));
     }
 
     /**

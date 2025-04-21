@@ -257,7 +257,7 @@
 </template>
 
 <script>
-import { listApply, getApply, delApply, addApply, updateApply, audit, scanQrForAllow } from "@/api/visitor/apply";
+import { listApply, getApply, delApply, addApply, updateApply, audit } from "@/api/visitor/apply";
 
 export default {
   name: "Apply",

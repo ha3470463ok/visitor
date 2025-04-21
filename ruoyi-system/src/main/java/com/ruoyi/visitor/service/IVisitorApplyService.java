@@ -1,9 +1,11 @@
 package com.ruoyi.visitor.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
+import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.domain.VisitorApply;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
@@ -77,4 +79,17 @@ public interface IVisitorApplyService
      * @return
      */
     int scanQrForAllow(String applyCode);
+
+    /**
+     * 主管批准
+     * @param cmd
+     * @return
+     */
+    int submit(VisitorApplySubmit cmd);
+
+    /**
+     * 统计本月预约的每天数量
+     * @return
+     */
+    Map<String, Object> tjDailyNum();
 }
