@@ -12,11 +12,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
@@ -34,6 +36,7 @@ import com.ruoyi.visitor.mapper.VisitorApplyMapper;
 import com.ruoyi.visitor.domain.VisitorApply;
 import com.ruoyi.visitor.service.IVisitorApplyService;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.Resource;
 
@@ -58,6 +61,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     @Resource
     private VisitorApplyConvert visitorApplyConvert;
 
+    @Resource
+    private SysDeptMapper sysDeptMapper;
+
     @Autowired
     private StringRedisTemplate redisTemplate;
 
@@ -71,9 +77,15 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
      * @return 访客申请
      */
     @Override
-    public VisitorApply selectVisitorApplyByApplyId(Long applyId)
+    public VisitorApplyVo selectVisitorApplyByApplyId(Long applyId)
     {
-        return visitorApplyMapper.selectById(applyId);
+        VisitorApply visitorApply = visitorApplyMapper.selectById(applyId);
+        VisitorApplyVo visitorApplyVo = visitorApplyConvert.doToVo(visitorApply);
+        SysUser sysUser = sysUserMapper.selectUserById(visitorApplyVo.getIntervieweeId());
+        visitorApplyVo.setIntervieweeName(sysUser.getNickName());
+        SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
+        visitorApplyVo.setIntervieweeDeptName(sysDept.getDeptName());
+        return visitorApplyVo;
     }
 
     /**

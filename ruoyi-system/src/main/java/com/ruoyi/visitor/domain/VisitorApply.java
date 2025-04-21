@@ -94,7 +94,7 @@ public class VisitorApply implements Serializable
     @Excel(name = "携带物品")
     private String belongings;
 
-    /** 审批状态（01-已提交，02-审核中，03-已审核，04-已完结） */
+    /** 审批状态（00-驳回，01-已提交，02-审核中，03-已审核，04-已完结） */
     @ApiModelProperty("状态")
     private String status;
 

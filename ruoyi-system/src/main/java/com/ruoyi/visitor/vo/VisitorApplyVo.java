@@ -76,6 +76,8 @@ public class VisitorApplyVo implements Serializable
     @ApiModelProperty("被访人部门")
     private Long intervieweeDept;
 
+    private String intervieweeDeptName;
+
     /** 预约时间 */
     @ApiModelProperty("预约时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

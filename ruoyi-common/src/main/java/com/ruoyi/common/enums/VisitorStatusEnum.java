@@ -11,6 +11,7 @@ import java.util.Objects;
  */
 public enum VisitorStatusEnum
 {
+    驳回("00","驳回"),
     已提交("01", "已提交"),
     审核中("02", "审核中"),
     已审核("03", "已审核"),

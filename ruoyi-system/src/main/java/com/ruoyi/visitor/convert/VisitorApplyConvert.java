@@ -14,4 +14,6 @@ public interface VisitorApplyConvert {
     VisitorApply cmdToDo(VisitorApplyAddCmd cmd);
 
     List<VisitorApplyVo> dosToVos(List<VisitorApply> list);
+
+    VisitorApplyVo doToVo(VisitorApply visitorApply);
 }

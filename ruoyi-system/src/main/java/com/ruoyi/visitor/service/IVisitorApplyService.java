@@ -21,7 +21,7 @@ public interface IVisitorApplyService
      * @param applyId 访客申请主键
      * @return 访客申请
      */
-    public VisitorApply selectVisitorApplyByApplyId(Long applyId);
+    public VisitorApplyVo selectVisitorApplyByApplyId(Long applyId);
 
     /**
      * 查询访客申请列表
