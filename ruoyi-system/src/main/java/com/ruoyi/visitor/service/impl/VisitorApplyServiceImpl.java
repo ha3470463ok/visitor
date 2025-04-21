@@ -202,6 +202,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         if("01".equals(cmd.getType())){
             if(!cmd.getReviewStatus()){
                 //不同意直接驳回
+                if(StringUtils.isEmpty(cmd.getReviewComment())){
+                    throw new RuntimeException("审核状态为驳回的时候必须填写审核意见");
+                }
                 visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
                 //推送公众号消息
             }else{
@@ -211,6 +214,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         }else if("02".equals(cmd.getType())){
             if(!cmd.getReviewStatus()){
                 //不同意直接驳回给被访人
+                if(StringUtils.isEmpty(cmd.getReviewComment())){
+                    throw new RuntimeException("审核状态为驳回的时候必须填写审核意见");
+                }
                 visitorApplyDb.setStatus(VisitorStatusEnum.已提交.getCode());
             }else{
                 visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());

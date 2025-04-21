@@ -227,7 +227,7 @@
             <el-form-item
               label="审核意见"
               :rules="
-                submitform.reviewStatus == '03'
+                submitform.reviewStatus == false
                   ? [
                       {
                         required: true,
@@ -394,7 +394,9 @@ export default {
     // 取消按钮
     cancel() {
       this.open = false;
+      this.submitOpen = false;
       this.reset();
+      this.submitReset();
     },
     // 表单重置
     reset() {
@@ -418,6 +420,15 @@ export default {
         createTime: null
       };
       this.resetForm("form");
+    },
+    submitReset() {
+      this.submitform = {
+        applyId: null,
+        type: '01',
+        reviewStatus: null,
+        reviewComment: null
+      };
+      this.resetForm("submitform");
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -495,6 +506,7 @@ export default {
     },
     handleCancel(){
       this.submitOpen = false;
+      this.submitReset();
     },
     submit(){
       this.$refs["submitform"].validate((valid) => {
