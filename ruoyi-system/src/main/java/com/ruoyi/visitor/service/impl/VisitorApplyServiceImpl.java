@@ -97,7 +97,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         if("01".equals(cmd.getQueryType())){
             qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.驳回.getCode(),VisitorStatusEnum.已提交.getCode()));
         }else if("02".equals(cmd.getQueryType())){
-            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.已放行.getCode(),VisitorStatusEnum.已完结.getCode()));
+            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.已审核.getCode(),VisitorStatusEnum.已放行.getCode()));
         }
         if(StringUtils.isNotEmpty(cmd.getStatus())){
             qw.eq(VisitorApply::getStatus,cmd.getStatus());
@@ -241,9 +241,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
         if (ObjectUtils.isEmpty(visitorApplyDb)){
             throw new RuntimeException("查询不到预约单记录信息");
         }
-        if(VisitorStatusEnum.已审核.equals(visitorApplyDb.getStatus())){
+        if(VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())){
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
-        }else if(VisitorStatusEnum.已放行.equals(visitorApplyDb.getStatus())){
+        }else if(VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())){
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
         }
         return visitorApplyMapper.updateById(visitorApplyDb);
