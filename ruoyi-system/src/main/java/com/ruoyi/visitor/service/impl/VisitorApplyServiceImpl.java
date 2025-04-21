@@ -216,7 +216,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 }
                 visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
                 //推送公众号消息
-                redisHelper.hPut("com.ruoyi.system.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
+                redisHelper.hPut("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
             } else {
                 //同意流转给主管
                 visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
