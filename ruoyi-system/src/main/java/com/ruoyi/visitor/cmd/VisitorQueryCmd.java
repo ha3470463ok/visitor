@@ -21,4 +21,7 @@ public class VisitorQueryCmd implements Serializable {
     /** 状态*/
     private String status;
 
+    /** 01-代表被访人审批列表 02-门岗审批列表*/
+    private String queryType;
+
 }

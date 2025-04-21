@@ -94,6 +94,11 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd)
     {
         LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
+        if("01".equals(cmd.getQueryType())){
+            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.驳回.getCode(),VisitorStatusEnum.已提交.getCode()));
+        }else if("02".equals(cmd.getQueryType())){
+            qw.in(VisitorApply::getStatus,Arrays.asList(VisitorStatusEnum.已放行.getCode(),VisitorStatusEnum.已完结.getCode()));
+        }
         if(StringUtils.isNotEmpty(cmd.getStatus())){
             qw.eq(VisitorApply::getStatus,cmd.getStatus());
         }
@@ -209,8 +214,10 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
                 //推送公众号消息
             }else{
                 //同意流转给主管
-                visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
+                visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                //生成二维码并推送公众号消息给访客以便出示
             }
+            //toDO 主管审核待定
         }else if("02".equals(cmd.getType())){
             if(!cmd.getReviewStatus()){
                 //不同意直接驳回给被访人
@@ -220,7 +227,6 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
                 visitorApplyDb.setStatus(VisitorStatusEnum.已提交.getCode());
             }else{
                 visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
-                //生成二维码并推送公众号消息给访客以便出示
             }
         }else{
             throw new RuntimeException("审核人员未知");

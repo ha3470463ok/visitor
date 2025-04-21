@@ -301,6 +301,7 @@ export default {
         reason: null,
         belongings: null,
         status: null,
+        queryType: '01'
       },
       flagOptions: [
         {
@@ -385,6 +386,7 @@ export default {
     /** 查询访客申请列表 */
     getList() {
       this.loading = true;
+      console.info(this.queryParams)
       listApply(this.queryParams).then(response => {
         this.applyList = response.rows;
         this.total = response.total;
