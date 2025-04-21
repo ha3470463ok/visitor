@@ -42,3 +42,20 @@ export function delApply(applyId) {
     method: 'delete'
   })
 }
+
+// 访客预约审批
+export function audit(data){
+  return request({
+    url: '/visitor/apply/audit',
+    method: 'post',
+    data: data
+  })
+}
+
+// 扫二维码放行或完结
+export function scanQrForAllow(applyCode){
+  return request({
+    url: '/visitor/apply/scanQrForAllow/' + applyCode,
+    method: 'get'
+  })
+}

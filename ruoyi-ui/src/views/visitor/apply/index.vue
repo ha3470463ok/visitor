@@ -112,8 +112,16 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
+            @click="handleUpdate(scope.row,'detail')"
+             v-hasPermi="['visitor:apply:query']"
+          >详情</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['visitor:apply:edit']"
+            v-if="scope.row.status == '01'"
           >审批</el-button>
         </template>
       </el-table-column>
@@ -177,7 +185,7 @@
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="handlePass">审 核</el-button>
+        <el-button type="primary" @click="handlePass" v-if="comefrom == null">审 核</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -197,9 +205,9 @@
       >
         <el-row :gutter="20">
           <el-col :span="24" :offset="0">
-            <el-form-item label="审核状态" prop="status">
+            <el-form-item label="审核状态" prop="reviewStatus">
               <el-select
-                v-model="submitform.status"
+                v-model="submitform.reviewStatus"
                 placeholder="请选择审核状态"
                 style="width: 100%"
               >
@@ -219,7 +227,7 @@
             <el-form-item
               label="审核意见"
               :rules="
-                submitform.status == '03'
+                submitform.reviewStatus == '03'
                   ? [
                       {
                         required: true,
@@ -232,7 +240,7 @@
             >
               <el-input
                 type="textarea"
-                v-model="submitform.comment"
+                v-model="submitform.reviewComment"
                 placeholder="请输入审核意见"
               />
             </el-form-item>
@@ -249,7 +257,7 @@
 </template>
 
 <script>
-import { listApply, getApply, delApply, addApply, updateApply } from "@/api/visitor/apply";
+import { listApply, getApply, delApply, addApply, updateApply, audit, scanQrForAllow } from "@/api/visitor/apply";
 
 export default {
   name: "Apply",
@@ -296,23 +304,25 @@ export default {
       },
       flagOptions: [
         {
-          value: "02",
+          value: true,
           label: "同意",
         },
         {
-          value: "00",
+          value: false,
           label: "驳回",
         },
       ],
       // 表单参数
       form: {},
-      // 审核表单
       //审核表单
       submitform: {
+        applyId: null,
+        // 01-被访人
+        type: '01',
         //审核意见
-        status: null,
+        reviewStatus: null,
         //审核意见
-        comment: null
+        reviewComment: null
       },
       // 表单校验
       rules: {
@@ -361,10 +371,11 @@ export default {
       },
       // 审核表单校验
       submitRules: {
-        status: [
+        reviewStatus: [
           { required: true, message: "审核状态不能为空", trigger: "blur" },
         ],
-      }
+      },
+      comefrom: null,
     };
   },
   created() {
@@ -431,13 +442,15 @@ export default {
       this.title = "添加访客申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleUpdate(row,comefrom) {
+      this.comefrom = comefrom;
       this.reset();
       const applyId = row.applyId || this.ids
       getApply(applyId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "访客申请审批";
+        this.submitform.applyId = row.applyId;
       });
     },
     /** 提交按钮 */
@@ -484,7 +497,16 @@ export default {
       this.submitOpen = false;
     },
     submit(){
-      
+      this.$refs["submitform"].validate((valid) => {
+        if(valid){
+          audit(this.submitform).then(response => {
+          this.$modal.msgSuccess("操作成功");
+          this.cancel();
+          this.submitOpen = false;
+          this.getList();
+        });
+        }
+      });
     }
   }
 };

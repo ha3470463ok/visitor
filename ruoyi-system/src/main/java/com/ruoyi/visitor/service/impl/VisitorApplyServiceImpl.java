@@ -1,17 +1,10 @@
 package com.ruoyi.visitor.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-
 import cn.hutool.core.date.DateUtil;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.enums.SexEnum;
@@ -21,24 +14,27 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
+import com.ruoyi.visitor.domain.VisitorApply;
+import com.ruoyi.visitor.mapper.VisitorApplyMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyReviewMapper;
+import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import org.apache.commons.compress.utils.Lists;
-import org.hibernate.validator.constraints.pl.REGON;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.support.atomic.RedisAtomicLong;
 import org.springframework.stereotype.Service;
-import com.ruoyi.visitor.mapper.VisitorApplyMapper;
-import com.ruoyi.visitor.domain.VisitorApply;
-import com.ruoyi.visitor.service.IVisitorApplyService;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 访客申请Service业务层处理
@@ -189,5 +185,55 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService
     public int deleteVisitorApplyByApplyId(Long applyId)
     {
         return visitorApplyMapper.deleteById(applyId);
+    }
+
+    /**
+     * 预约单审批
+     * @param cmd
+     * @return
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int audit(VisitorApplyAudit cmd) {
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
+        if(ObjectUtils.isEmpty(visitorApplyDb)){
+            throw new RuntimeException("查询不到预约单申请信息");
+        }
+        if("01".equals(cmd.getType())){
+            if(!cmd.getReviewStatus()){
+                //不同意直接驳回
+                visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
+                //推送公众号消息
+            }else{
+                //同意流转给主管
+                visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
+            }
+        }else if("02".equals(cmd.getType())){
+            if(!cmd.getReviewStatus()){
+                //不同意直接驳回给被访人
+                visitorApplyDb.setStatus(VisitorStatusEnum.已提交.getCode());
+            }else{
+                visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                //生成二维码并推送公众号消息给访客以便出示
+            }
+        }else{
+            throw new RuntimeException("审核人员未知");
+        }
+        return visitorApplyMapper.updateById(visitorApplyDb);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int scanQrForAllow(String applyCode) {
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode,applyCode));
+        if (ObjectUtils.isEmpty(visitorApplyDb)){
+            throw new RuntimeException("查询不到预约单记录信息");
+        }
+        if(VisitorStatusEnum.已审核.equals(visitorApplyDb.getStatus())){
+            visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
+        }else if(VisitorStatusEnum.已放行.equals(visitorApplyDb.getStatus())){
+            visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
+        }
+        return visitorApplyMapper.updateById(visitorApplyDb);
     }
 }

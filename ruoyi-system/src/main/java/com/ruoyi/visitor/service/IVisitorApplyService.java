@@ -3,6 +3,7 @@ package com.ruoyi.visitor.service;
 import java.util.List;
 
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
+import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.domain.VisitorApply;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
@@ -62,4 +63,18 @@ public interface IVisitorApplyService
      * @return 结果
      */
     public int deleteVisitorApplyByApplyId(Long applyId);
+
+    /**
+     * 受访人。主管审核
+     * @param cmd
+     * @return
+     */
+    int audit(VisitorApplyAudit cmd);
+
+    /**
+     * 门岗扫二维码允许同行
+     * @param applyCode
+     * @return
+     */
+    int scanQrForAllow(String applyCode);
 }
