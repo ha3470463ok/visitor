@@ -20,17 +20,17 @@ public class VisitorApplyReview implements Serializable {
     /** 申请id*/
     private Long applyId;
 
+    /** 审核类型*/
+    private String reviewType;
+
     /** 被受访人id*/
     private Long intervieweeId;
 
+    /** 被访人审批状态*/
+    private Boolean intervieweeStatus;
+
     /** 被受访人审核意见*/
-    private String IntervieweeComment;
-
-    /** 主管id*/
-    private Long managerId;
-
-    /** 主管审批意见*/
-    private String managerComment;
+    private String intervieweeComment;
 
     /** 版本号*/
     private Integer version;

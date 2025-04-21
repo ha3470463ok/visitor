@@ -91,7 +91,7 @@ export default {
       this.VisitorTodoCount();
       setInterval(() => {
         this.VisitorTodoCount();
-      }, 60000)
+      }, 3600000)
     },
     // 统计本月预约的每天数量
     VisitorTodoCount(){

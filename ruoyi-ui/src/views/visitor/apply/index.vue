@@ -123,6 +123,14 @@
             v-hasPermi="['visitor:apply:edit']"
             v-if="scope.row.status == '01'"
           >审批</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleSubmit(scope.row)"
+            v-hasPermi="['visitor:apply:submit']"
+            v-if="scope.row.status == '02'"
+          >批准</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -257,7 +265,7 @@
 </template>
 
 <script>
-import { listApply, getApply, delApply, addApply, updateApply, audit } from "@/api/visitor/apply";
+import { listApply, getApply, delApply, addApply, updateApply, audit, submit } from "@/api/visitor/apply";
 
 export default {
   name: "Apply",
@@ -520,6 +528,24 @@ export default {
         });
         }
       });
+    },
+    /*****************批准******************/
+    handleSubmit(row){
+      console.info(row)
+      this.$confirm(' 是否批准编号为'+row.applyCode+'的预约单?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          submit({applyId:row.applyId}).then(response => {
+            this.$message({
+            type: 'success',
+            message: '操作成功!'
+            });
+            this.getList();
+          });
+        }).catch(() => {         
+        });
     }
   }
 };

@@ -12,6 +12,8 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RedisHelper;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
@@ -21,6 +23,7 @@ import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.domain.VisitorApply;
+import com.ruoyi.visitor.domain.VisitorApplyReview;
 import com.ruoyi.visitor.mapper.VisitorApplyMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyReviewMapper;
@@ -66,6 +69,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Resource
     private SysUserMapper sysUserMapper;
 
+    @Resource
+    private RedisHelper redisHelper;
+
     /**
      * 查询访客申请
      *
@@ -93,7 +99,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd) {
         LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
         if ("01".equals(cmd.getQueryType())) {
-            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.驳回.getCode(), VisitorStatusEnum.已提交.getCode()));
+            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.驳回.getCode(), VisitorStatusEnum.已提交.getCode(), VisitorStatusEnum.审核中.getCode()));
         } else if ("02".equals(cmd.getQueryType())) {
             qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已审核.getCode(), VisitorStatusEnum.已放行.getCode()));
         }
@@ -137,7 +143,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     public int insertVisitorApply(VisitorApplyAddCmd cmd) {
         VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
-        RedisAtomicLong entityIdCounter = new RedisAtomicLong(".com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
+        RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
         entityIdCounter.expire(1, TimeUnit.DAYS);
         Long counter = entityIdCounter.incrementAndGet();
         String appolyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
@@ -195,11 +201,14 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int audit(VisitorApplyAudit cmd) {
+        Long userId = SecurityUtils.getUserId();
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单申请信息");
         }
         if ("01".equals(cmd.getType())) {
+            Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class) == null
+                    ? 1 : redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class);
             if (!cmd.getReviewStatus()) {
                 //不同意直接驳回
                 if (StringUtils.isEmpty(cmd.getReviewComment())) {
@@ -207,13 +216,25 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 }
                 visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
                 //推送公众号消息
+                redisHelper.hPut("com.ruoyi.system.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
             } else {
                 //同意流转给主管
                 visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
                 //生成二维码并推送公众号消息给访客以便出示
             }
-            // 主管审批暂时不用这段逻辑，直接提交
+            VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
+            visitorApplyReview.setApplyId(cmd.getApplyId());
+            //类型被访人
+            visitorApplyReview.setReviewType("01");
+            visitorApplyReview.setIntervieweeId(userId);
+            visitorApplyReview.setIntervieweeStatus(cmd.getReviewStatus());
+            visitorApplyReview.setIntervieweeComment(cmd.getReviewComment());
+            visitorApplyReview.setVersion(currentVersion);
+            visitorApplyReview.setCreateBy(String.valueOf(userId));
+            visitorApplyReview.setCreateTime(new Date());
+            visitorApplyReviewMapper.insert(visitorApplyReview);
         } else if ("02".equals(cmd.getType())) {
+            // 主管审批暂时不用这段逻辑，直接提交
             if (!cmd.getReviewStatus()) {
                 //不同意直接驳回给被访人
                 if (StringUtils.isEmpty(cmd.getReviewComment())) {

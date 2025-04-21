@@ -52,6 +52,15 @@ export function audit(data){
   })
 }
 
+// 访客预约主管批准
+export function submit(data){
+  return request({
+    url: '/visitor/apply/submit',
+    method: 'post',
+    data: data
+  })
+}
+
 // 扫二维码放行或完结
 export function scanQrForAllow(applyCode){
   return request({
