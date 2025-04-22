@@ -61,6 +61,11 @@ public class VisitorApplyController extends BaseController
     {
         startPage();
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
+        return getDataTable(list,resultList);
+    }
+
+    private List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
         resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
@@ -70,7 +75,7 @@ public class VisitorApplyController extends BaseController
             }
             e.setSexCn(SexEnum.getDescByCode(e.getSex()));
         });
-        return getDataTable(list,resultList);
+        return resultList;
     }
 
     /**
@@ -84,15 +89,7 @@ public class VisitorApplyController extends BaseController
     {
         startPage();
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
-        resultList.forEach(e -> {
-            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
-            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
-            if (ObjectUtils.isNotEmpty(sysUser)) {
-                e.setIntervieweeName(sysUser.getNickName());
-            }
-            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
-        });
+        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
         return getDataTable(list,resultList);
     }
 
@@ -105,15 +102,7 @@ public class VisitorApplyController extends BaseController
     public void export(HttpServletResponse response, VisitorQueryCmd cmd)
     {
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
-        resultList.forEach(e -> {
-            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
-            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
-            if (ObjectUtils.isNotEmpty(sysUser)) {
-                e.setIntervieweeName(sysUser.getNickName());
-            }
-            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
-        });
+        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
         ExcelUtil<VisitorApplyVo> util = new ExcelUtil<VisitorApplyVo>(VisitorApplyVo.class);
         util.exportExcel(response, resultList, "访客申请数据");
     }
@@ -121,7 +110,7 @@ public class VisitorApplyController extends BaseController
     /**
      * 获取访客申请详细信息
      */
-    @PreAuthorize("@ss.hasPermi('visitor:apply:query')")
+    @Anonymous
     @GetMapping(value = "/{applyId}")
     public AjaxResult getInfo(@PathVariable("applyId") Long applyId)
     {

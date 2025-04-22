@@ -99,7 +99,6 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row,'detail')"
-             v-hasPermi="['visitor:apply:query']"
           >详情</el-button>
         </template>
       </el-table-column>
