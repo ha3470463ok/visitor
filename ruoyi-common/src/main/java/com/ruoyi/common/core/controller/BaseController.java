@@ -3,6 +3,8 @@ package com.ruoyi.common.core.controller;
 import java.beans.PropertyEditorSupport;
 import java.util.Date;
 import java.util.List;
+
+import com.github.pagehelper.Page;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.WebDataBinder;
@@ -88,6 +90,16 @@ public class BaseController
         rspData.setRows(list);
         rspData.setTotal(new PageInfo(list).getTotal());
         return rspData;
+    }
+
+    public static TableDataInfo getDataTable(List<?> sourceList, List<?> targetList) {
+        TableDataInfo data = new TableDataInfo();
+        data.setRows(targetList);
+        if (sourceList instanceof Page) {
+            Page<?> page = (Page<?>) sourceList;
+            data.setTotal(page.getTotal());
+        }
+        return data;
     }
 
     /**

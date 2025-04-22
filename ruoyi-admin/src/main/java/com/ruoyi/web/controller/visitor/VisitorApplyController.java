@@ -1,13 +1,20 @@
 package com.ruoyi.web.controller.visitor;
 
 import java.util.List;
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.enums.SexEnum;
+import com.ruoyi.common.enums.VisitorStatusEnum;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
+import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -39,6 +46,12 @@ public class VisitorApplyController extends BaseController
     @Autowired
     private IVisitorApplyService visitorApplyService;
 
+    @Autowired
+    private VisitorApplyConvert visitorApplyConvert;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
+
     /**
      * 查询访客申请列表
      */
@@ -47,8 +60,40 @@ public class VisitorApplyController extends BaseController
     public TableDataInfo list(VisitorQueryCmd cmd)
     {
         startPage();
-        List<VisitorApplyVo> list = visitorApplyService.selectVisitorApplyList(cmd);
-        return getDataTable(list);
+        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e -> {
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
+            if (ObjectUtils.isNotEmpty(sysUser)) {
+                e.setIntervieweeName(sysUser.getNickName());
+            }
+            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
+        });
+        return getDataTable(list,resultList);
+    }
+
+    /**
+     * 免鉴权查询访客申请列表
+     * @param cmd
+     * @return
+     */
+    @Anonymous
+    @GetMapping("/listNoAuth")
+    public TableDataInfo applyList(VisitorQueryCmd cmd)
+    {
+        startPage();
+        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e -> {
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
+            if (ObjectUtils.isNotEmpty(sysUser)) {
+                e.setIntervieweeName(sysUser.getNickName());
+            }
+            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
+        });
+        return getDataTable(list,resultList);
     }
 
     /**
@@ -59,9 +104,18 @@ public class VisitorApplyController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, VisitorQueryCmd cmd)
     {
-        List<VisitorApplyVo> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e -> {
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
+            if (ObjectUtils.isNotEmpty(sysUser)) {
+                e.setIntervieweeName(sysUser.getNickName());
+            }
+            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
+        });
         ExcelUtil<VisitorApplyVo> util = new ExcelUtil<VisitorApplyVo>(VisitorApplyVo.class);
-        util.exportExcel(response, list, "访客申请数据");
+        util.exportExcel(response, resultList, "访客申请数据");
     }
 
     /**

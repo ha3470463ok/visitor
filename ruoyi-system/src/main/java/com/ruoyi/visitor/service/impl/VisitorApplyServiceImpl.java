@@ -86,6 +86,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         visitorApplyVo.setIntervieweeName(sysUser.getNickName());
         SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
         visitorApplyVo.setIntervieweeDeptName(sysDept.getDeptName());
+        if(ObjectUtils.isNotEmpty(visitorApplyVo.getSex())){
+            visitorApplyVo.setSexCn(SexEnum.getDescByCode(visitorApplyVo.getSex()));
+        }
         return visitorApplyVo;
     }
 
@@ -96,10 +99,10 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
      * @return 访客申请
      */
     @Override
-    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd) {
+    public List<VisitorApply> selectVisitorApplyList(VisitorQueryCmd cmd) {
         LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
         if ("01".equals(cmd.getQueryType())) {
-            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.驳回.getCode(), VisitorStatusEnum.已提交.getCode(), VisitorStatusEnum.审核中.getCode()));
+            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已提交.getCode(), VisitorStatusEnum.审核中.getCode()));
         } else if ("02".equals(cmd.getQueryType())) {
             qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已审核.getCode(), VisitorStatusEnum.已放行.getCode()));
         }
@@ -120,16 +123,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         if (CollectionUtils.isEmpty(list)) {
             return Lists.newArrayList();
         }
-        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
-        resultList.forEach(e -> {
-            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
-            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
-            if (ObjectUtils.isNotEmpty(sysUser)) {
-                e.setIntervieweeName(sysUser.getNickName());
-            }
-            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
-        });
-        return resultList;
+        return list;
     }
 
     /**

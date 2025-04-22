@@ -531,7 +531,6 @@ export default {
     },
     /*****************批准******************/
     handleSubmit(row){
-      console.info(row)
       this.$confirm(' 是否批准编号为'+row.applyCode+'的预约单?', '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',

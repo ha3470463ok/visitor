@@ -32,7 +32,7 @@ public interface IVisitorApplyService
      * @param cmd 访客申请
      * @return 访客申请集合
      */
-    public List<VisitorApplyVo> selectVisitorApplyList(VisitorQueryCmd cmd);
+    public List<VisitorApply> selectVisitorApplyList(VisitorQueryCmd cmd);
 
     /**
      * 新增访客申请
