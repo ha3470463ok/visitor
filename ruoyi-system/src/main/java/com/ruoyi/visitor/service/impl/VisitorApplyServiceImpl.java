@@ -6,7 +6,6 @@ import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.enums.SexEnum;
@@ -262,11 +261,23 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int submit(VisitorApplySubmit cmd) {
+        Long userId = SecurityUtils.getUserId();
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
         visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+        VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
+        visitorApplyReview.setApplyId(cmd.getApplyId());
+        //类型被访人
+        visitorApplyReview.setReviewType("01");
+        visitorApplyReview.setIntervieweeId(userId);
+        visitorApplyReview.setIntervieweeStatus(Boolean.TRUE);
+        Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class);
+        visitorApplyReview.setVersion(currentVersion);
+        visitorApplyReview.setCreateBy(String.valueOf(userId));
+        visitorApplyReview.setCreateTime(new Date());
+        visitorApplyReviewMapper.insert(visitorApplyReview);
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
