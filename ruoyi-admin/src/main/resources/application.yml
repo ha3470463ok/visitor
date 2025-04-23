@@ -127,3 +127,13 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 微信公众号配置
+wx:
+  url: https://api.weixin.qq.com
+  appId: wx12b387f138a5f981
+  secret: 1147fc6d4ff19a994dbb52d8b8cd05c2
+  templateId: CZze6cjKSlu867eDOVkDfYBwS-ltVM6kZK5CeghrPv4
+  keyword1:
+  keyword2:
+  keyword3:

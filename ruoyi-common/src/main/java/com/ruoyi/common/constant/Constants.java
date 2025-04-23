@@ -166,6 +166,16 @@ public class Constants
     public static final String[] JOB_WHITELIST_STR = { "com.ruoyi.quartz.task" };
 
     /**
+     * 公众号token
+     */
+    public static final String APPLET_ACCESS_TOKEN = "access_token";
+
+    /**
+     * 公众号过期时间
+     */
+    public static final String APPLET_EXPIRES_IN = "expires_in";
+
+    /**
      * 定时任务违规的字符
      */
     public static final String[] JOB_ERROR_STR = { "java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",

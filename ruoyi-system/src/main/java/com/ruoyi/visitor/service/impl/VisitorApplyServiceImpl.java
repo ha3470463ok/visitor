@@ -3,11 +3,15 @@ package com.ruoyi.visitor.service.impl;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
+import com.ruoyi.common.config.AppletProperties;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.WeChatTemplateMsg;
+import com.ruoyi.common.core.domain.model.WechatSend;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.DateUtils;
@@ -20,6 +24,7 @@ import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
+import com.ruoyi.system.service.wechat.IWechatService;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorApplySubmit;
@@ -82,6 +87,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Resource
     private SysUserPostMapper sysUserPostMapper;
 
+    @Resource
+    private IWechatService wechatService;
+
+    @Resource
+    private AppletProperties appletProperties;
+
     /**
      * 查询访客申请
      *
@@ -140,7 +151,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     public List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
         Long userId = SecurityUtils.getUserId();
         Boolean adminFlag = SecurityUtils.isAdmin(userId);
-        List<SysUserPost> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
+        List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
         resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
@@ -157,7 +168,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 if(CollectionUtils.isEmpty(sysUserPostList)){
                     e.setManagerFlag(Boolean.FALSE);
                 }else{
-                    List<Long> userIdList = sysUserPostList.stream().map(SysUserPost::getUserId).collect(Collectors.toList());
+                    List<Long> userIdList = sysUserPostList.stream().map(SysUser::getUserId).collect(Collectors.toList());
                     if(userIdList.contains(userId)){
                         e.setManagerFlag(Boolean.TRUE);
                     }else{
@@ -189,6 +200,21 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
+        }
+        //向被访人推送消息
+        WechatSend wechatSend = new WechatSend();
+        if(StringUtils.isNotEmpty(sysUser.getOpenId())){
+            wechatSend.setOpenId(sysUser.getOpenId());
+            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(cmd.getVisitorName(), null));
+            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+            StringBuffer stringBuffer = new StringBuffer();
+            stringBuffer.append("来访者"+cmd.getVisitorName());
+            stringBuffer.append("提交了一个预约申请,请尽快处理");
+            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+            wechatSend.setMessage(JSONObject.toJSONString(map));
+            wechatService.sendMsg(wechatSend);
         }
         return visitorApplyMapper.insert(visitorApply);
     }
@@ -257,7 +283,27 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             } else {
                 //同意流转给主管
                 visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
-                //生成二维码并推送公众号消息给访客以便出示
+                //向主管发送消息提示
+                List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
+                SysUser sysUser = sysUserMapper.selectUserById(userId);
+                if(CollectionUtils.isNotEmpty(sysUserPostList)){
+                    for(SysUser obj:sysUserPostList){
+                        WechatSend wechatSend = new WechatSend();
+                        if(StringUtils.isNotEmpty(obj.getOpenId())){
+                            wechatSend.setOpenId(obj.getOpenId());
+                            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+                            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(sysUser.getNickName(), null));
+                            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+                            StringBuffer stringBuffer = new StringBuffer();
+                            stringBuffer.append(sysUser.getNickName());
+                            stringBuffer.append("提交了一个预约审核,请尽快处理");
+                            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+                            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+                            wechatSend.setMessage(JSONObject.toJSONString(map));
+                            wechatService.sendMsg(wechatSend);
+                        }
+                    }
+                }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
             visitorApplyReview.setApplyId(cmd.getApplyId());

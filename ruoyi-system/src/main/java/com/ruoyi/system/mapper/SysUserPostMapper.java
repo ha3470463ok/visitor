@@ -1,6 +1,8 @@
 package com.ruoyi.system.mapper;
 
 import java.util.List;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.system.domain.SysUserPost;
 
 /**
@@ -47,5 +49,5 @@ public interface SysUserPostMapper
      * @param manager
      * @return
      */
-    List<SysUserPost> selectListByPost(String manager);
+    List<SysUser> selectListByPost(String manager);
 }
