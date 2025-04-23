@@ -25,7 +25,26 @@ public class DashboardController extends BaseController {
         return AjaxResult.success(map);
     }
 
+    @Log(title = "统计近一周预约的每天数量")
+    @GetMapping("/tjWeeklyNum")
+    public AjaxResult tjWeeklyNum(){
+        Map<String,Object> map = visitorApplyService.tjWeeklyNum();
+        return AjaxResult.success(map);
+    }
 
+    @Log(title = "统计近一周预约的每天完结数量")
+    @GetMapping("/tjWeeklyNumDone")
+    public AjaxResult tjWeeklyNumDone(){
+        Map<String,Object> map = visitorApplyService.tjWeeklyNumDone();
+        return AjaxResult.success(map);
+    }
+
+    @Log(title = "统计每个节点数量")
+    @GetMapping("/tjNumPeerTodo")
+    public AjaxResult tjNumPeerTodo(){
+        Map<String,Object> map = visitorApplyService.tjNumPeerTodo();
+        return AjaxResult.success(map);
+    }
 
 
 

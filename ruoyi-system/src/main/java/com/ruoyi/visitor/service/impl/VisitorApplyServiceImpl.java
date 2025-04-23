@@ -14,6 +14,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.RedisHelper;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
@@ -22,6 +23,7 @@ import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
 import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.domain.VisitorApply;
+import com.ruoyi.visitor.domain.VisitorApplyRecord;
 import com.ruoyi.visitor.domain.VisitorApplyReview;
 import com.ruoyi.visitor.mapper.VisitorApplyMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
@@ -47,6 +49,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class VisitorApplyServiceImpl implements IVisitorApplyService {
+
     @Resource
     private VisitorApplyMapper visitorApplyMapper;
 
@@ -246,15 +249,25 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int scanQrForAllow(String applyCode) {
+        Long userId = SecurityUtils.getUserId();
         VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode, applyCode));
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
+        VisitorApplyRecord visitorApplyRecord = new VisitorApplyRecord();
+        visitorApplyRecord.setApplyId(visitorApplyDb.getApplyId());
+        visitorApplyRecord.setDoormanUserId(String.valueOf(userId));
+        visitorApplyRecord.setCreteTime(new Date());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
+            // 0-进 1-出
+            visitorApplyRecord.setType("0");
+
         } else if (VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
+            visitorApplyRecord.setType("1");
         }
+        visitorApplyRecordMapper.insert(visitorApplyRecord);
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
@@ -300,6 +313,71 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         }
         map.put("dateIndex", dateList);
         map.put("actualData", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjWeeklyNum() {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getCreateTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getCreateTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= 7; i++) {
+            Date startTime = DateUtil.offsetDay(DateUtil.beginOfDay(new Date()),i - 7);
+            Date endTime = DateUtil.offsetDay(DateUtil.endOfDay(new Date()),i - 7);
+            long num = monthList.stream().filter(f -> f.getCreateTime().after(startTime) && f.getCreateTime().before(endTime)).count();
+            dateList.add(DateUtil.format(DateUtil.offset(new Date(),DateField.DAY_OF_MONTH,i-7),"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjWeeklyNumDone() {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .eq(VisitorApply::getStatus,VisitorStatusEnum.已完结.getCode())
+                        .gt(VisitorApply::getCreateTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getCreateTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= 7; i++) {
+            Date startTime = DateUtil.offsetDay(DateUtil.beginOfDay(new Date()),i - 7);
+            Date endTime = DateUtil.offsetDay(DateUtil.endOfDay(new Date()),i - 7);
+            long num = monthList.stream().filter(f -> f.getCreateTime().after(startTime) && f.getCreateTime().before(endTime)).count();
+            dateList.add(DateUtil.format(DateUtil.offset(new Date(),DateField.DAY_OF_MONTH,i-7),"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjNumPeerTodo() {
+        Map<String,Object> map = new HashMap<>();
+        List<VisitorApply> visitorApplyList = visitorApplyMapper.selectList(new LambdaQueryWrapper<VisitorApply>());
+        if(CollectionUtils.isEmpty(visitorApplyList)){
+            map.put("applyNum",0);
+            map.put("doorNum",0);
+            map.put("queryNum",0);
+            return map;
+        }
+        VisitorQueryCmd applyCmd = new VisitorQueryCmd();
+        applyCmd.setQueryType("01");
+        List<VisitorApply> applyList = SpringUtils.getAopProxy(this).selectVisitorApplyList(applyCmd);
+        map.put("applyNum",applyList.size());
+        VisitorQueryCmd doorCmd = new VisitorQueryCmd();
+        doorCmd.setQueryType("02");
+        List<VisitorApply> doorList = SpringUtils.getAopProxy(this).selectVisitorApplyList(doorCmd);
+        map.put("doorNum",doorList.size());
+        map.put("queryNum",visitorApplyList.size());
         return map;
     }
 

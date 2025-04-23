@@ -92,4 +92,22 @@ public interface IVisitorApplyService
      * @return
      */
     Map<String, Object> tjDailyNum();
+
+    /**
+     * 统计近一周的预约每天数量
+     * @return
+     */
+    Map<String, Object> tjWeeklyNum();
+
+    /**
+     * 统计近一周的预约每天完成数量
+     * @return
+     */
+    Map<String, Object> tjWeeklyNumDone();
+
+    /**
+     * 统计每个节点数量
+     * @return
+     */
+    Map<String, Object> tjNumPeerTodo();
 }
