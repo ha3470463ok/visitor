@@ -113,7 +113,6 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row,'detail')"
-             v-hasPermi="['visitor:apply:query']"
           >详情</el-button>
           <el-button
             size="mini"
@@ -129,7 +128,7 @@
             icon="el-icon-edit"
             @click="handleSubmit(scope.row)"
             v-hasPermi="['visitor:apply:submit']"
-            v-if="scope.row.status == '02'"
+            v-if="scope.row.status == '02' && scope.row.intervieweeFlag"
           >批准</el-button>
         </template>
       </el-table-column>

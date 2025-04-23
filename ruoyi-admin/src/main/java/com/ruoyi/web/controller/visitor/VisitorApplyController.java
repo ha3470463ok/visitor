@@ -60,21 +60,8 @@ public class VisitorApplyController extends BaseController
     {
         startPage();
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
+        List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVos(list);
         return getDataTable(list,resultList);
-    }
-
-    private List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
-        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
-        resultList.forEach(e -> {
-            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
-            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
-            if (ObjectUtils.isNotEmpty(sysUser)) {
-                e.setIntervieweeName(sysUser.getNickName());
-            }
-            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
-        });
-        return resultList;
     }
 
     /**
@@ -88,7 +75,7 @@ public class VisitorApplyController extends BaseController
     {
         startPage();
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
+        List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVos(list);
         return getDataTable(list,resultList);
     }
 
@@ -101,9 +88,9 @@ public class VisitorApplyController extends BaseController
     public void export(HttpServletResponse response, VisitorQueryCmd cmd)
     {
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = getVisitorApplyVos(list);
+        List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVos(list);
         ExcelUtil<VisitorApplyVo> util = new ExcelUtil<VisitorApplyVo>(VisitorApplyVo.class);
-        util.exportExcel(response, resultList, "访客申请数据");
+        util.exportExcel(response, resultList, "访客申请列表");
     }
 
     /**

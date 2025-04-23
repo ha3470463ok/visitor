@@ -34,6 +34,14 @@ public interface IVisitorApplyService
      */
     public List<VisitorApply> selectVisitorApplyList(VisitorQueryCmd cmd);
 
+
+    /**
+     * 格式转换
+     * @param list
+     * @return
+     */
+    List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list);
+
     /**
      * 新增访客申请
      * 
@@ -110,4 +118,5 @@ public interface IVisitorApplyService
      * @return
      */
     Map<String, Object> tjNumPeerTodo();
+
 }

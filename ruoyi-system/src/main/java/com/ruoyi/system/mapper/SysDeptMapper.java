@@ -120,7 +120,7 @@ public interface SysDeptMapper extends BaseMapper<SysDept>
      */
     public int deleteDeptById(Long deptId);
 
-    List<SysDept> selectDeptListWithUser(SysDeptTreeCmd cmd);
+    List<SysDept> selectDeptListWithUser(@Param("cmd") SysDeptTreeCmd cmd,@Param("interviewee") String interviewee);
 
     List<SysDept> selectDeptListByIds(@Param("list") Set<Long> deptIds);
 }

@@ -90,12 +90,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<select id="selectDeptListWithUser" resultType="com.ruoyi.common.core.domain.entity.SysDept">
 		select a.* from sys_dept as a
         join sys_user as b on a.dept_id = b.dept_id
+        join (
+			select
+			a.user_id
+			from
+			sys_user_post as a
+			left join sys_post as b on a.post_id = b.post_id
+			where
+			b.post_code = #{interviewee}
+		) as t on b.user_id = t.user_id
         <where>
-			<if test="nickName !=null and nickName !=''">
-				and b.nick_name like concat ('%',#{nickName},'%')
+			<if test="cmd.nickName !=null and cmd.nickName !=''">
+				and b.nick_name like concat ('%',#{cmd.nickName},'%')
 			</if>
 		</where>
 	</select>
+
 	<select id="selectDeptListByIds" resultType="com.ruoyi.common.core.domain.entity.SysDept">
 		select * from sys_dept
 		where dept_id in

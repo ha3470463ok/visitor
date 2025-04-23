@@ -124,4 +124,12 @@ public interface SysUserMapper
      * @return 结果
      */
     public SysUser checkEmailUnique(String email);
+
+    /**
+     * 根据岗位查询用户列表
+     * @param sysUser
+     * @param interviewee
+     * @return
+     */
+    List<SysUser> selectUserListByPost(@Param("cmd") SysUser sysUser,@Param("interviewee") String interviewee);
 }

@@ -306,7 +306,8 @@ public class SysDeptServiceImpl implements ISysDeptService
 
     @Override
     public List<TreeSelect> listDeptUserTree(SysDeptTreeCmd cmd) {
-        List<SysDept> deptList = sysDeptMapper.selectDeptListWithUser(cmd);
+        //获取被访人的岗位信息
+        List<SysDept> deptList = sysDeptMapper.selectDeptListWithUser(cmd,"interviewee");
         if(CollectionUtils.isEmpty(deptList)){
             return Lists.newArrayList();
         }
@@ -345,7 +346,7 @@ public class SysDeptServiceImpl implements ISysDeptService
             if(StringUtils.isNotEmpty(nickName)){
                 sysUser.setNickName(nickName);
             }
-            List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
+            List<SysUser> sysUserList = sysUserMapper.selectUserListByPost(sysUser,"interviewee");
             if(!CollectionUtils.isEmpty(sysUserList)){
                 List<TreeSelect> treeSelectList = sysUserList.stream().map(map->{
                     TreeSelect treeSelect = new TreeSelect();

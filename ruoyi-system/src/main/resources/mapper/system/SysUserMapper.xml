@@ -144,7 +144,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<select id="checkEmailUnique" parameterType="String" resultMap="SysUserResult">
 		select user_id, email from sys_user where email = #{email} and del_flag = '0' limit 1
 	</select>
-	
+
+	<select id="selectUserListByPost" resultType="com.ruoyi.common.core.domain.entity.SysUser">
+		select
+			a.*
+		from
+			sys_user as a
+		join (
+			select
+				a.user_id
+			from
+				sys_user_post as a
+				left join sys_post as b on a.post_id = b.post_id
+			where
+			b.post_code = #{interviewee}
+		) as t on a.user_id = t.user_id
+		left join sys_dept d on a.dept_id = d.dept_id
+        <where>
+            and a.del_flag = '0'
+			<if test="cmd.nickName != null and cmd.nickName !=''">and a.nick_name like concat('%',#{cmd.nickName},'%')</if>
+			<if test="cmd.deptId != null">
+				and (a.dept_id = #{cmd.deptId} or a.dept_id in ( select t.dept_id from sys_dept t where find_in_set(#{cmd.deptId}, ancestors) ))
+			</if>
+		</where>
+	</select>
+
 	<insert id="insertUser" parameterType="com.ruoyi.common.core.domain.entity.SysUser" useGeneratedKeys="true" keyProperty="userId">
  		insert into sys_user(
  			<if test="userId != null and userId != 0">user_id,</if>

@@ -128,6 +128,27 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         return list;
     }
 
+    @Override
+    public List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
+        Long userId = SecurityUtils.getUserId();
+        Boolean adminFlag = SecurityUtils.isAdmin(userId);
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e -> {
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
+            if (ObjectUtils.isNotEmpty(sysUser)) {
+                e.setIntervieweeName(sysUser.getNickName());
+            }
+            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
+            if(adminFlag){
+                e.setIntervieweeFlag(Boolean.TRUE);
+            }else{
+                e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId?Boolean.TRUE:Boolean.FALSE);
+            }
+        });
+        return resultList;
+    }
+
     /**
      * 新增访客申请
      *
