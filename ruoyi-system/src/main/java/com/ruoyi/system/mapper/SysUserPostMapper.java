@@ -41,4 +41,11 @@ public interface SysUserPostMapper
      * @return 结果
      */
     public int batchUserPost(List<SysUserPost> userPostList);
+
+    /**
+     * 根据岗位查询用户信息
+     * @param manager
+     * @return
+     */
+    List<SysUserPost> selectListByPost(String manager);
 }

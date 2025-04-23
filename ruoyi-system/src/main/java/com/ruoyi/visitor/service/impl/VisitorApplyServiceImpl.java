@@ -15,8 +15,11 @@ import com.ruoyi.common.utils.RedisHelper;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.system.domain.SysPost;
+import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.mapper.SysUserPostMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorApplySubmit;
@@ -40,6 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 /**
  * 访客申请Service业务层处理
@@ -73,6 +78,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
 
     @Resource
     private RedisHelper redisHelper;
+
+    @Resource
+    private SysUserPostMapper sysUserPostMapper;
 
     /**
      * 查询访客申请
@@ -132,6 +140,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     public List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
         Long userId = SecurityUtils.getUserId();
         Boolean adminFlag = SecurityUtils.isAdmin(userId);
+        List<SysUserPost> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
         resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
@@ -142,8 +151,19 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             e.setSexCn(SexEnum.getDescByCode(e.getSex()));
             if(adminFlag){
                 e.setIntervieweeFlag(Boolean.TRUE);
+                e.setManagerFlag(Boolean.TRUE);
             }else{
                 e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId?Boolean.TRUE:Boolean.FALSE);
+                if(CollectionUtils.isEmpty(sysUserPostList)){
+                    e.setManagerFlag(Boolean.FALSE);
+                }else{
+                    List<Long> userIdList = sysUserPostList.stream().map(SysUserPost::getUserId).collect(Collectors.toList());
+                    if(userIdList.contains(userId)){
+                        e.setManagerFlag(Boolean.TRUE);
+                    }else{
+                        e.setManagerFlag(Boolean.FALSE);
+                    }
+                }
             }
         });
         return resultList;
