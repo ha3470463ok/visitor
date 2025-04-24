@@ -152,7 +152,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     public List<VisitorApplyVo> getVisitorApplyVos(List<VisitorApply> list) {
         Long userId = SecurityUtils.getUserId();
         Boolean adminFlag = SecurityUtils.isAdmin(userId);
-        List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
+        //List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
         resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
@@ -165,17 +165,18 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 e.setIntervieweeFlag(Boolean.TRUE);
                 e.setManagerFlag(Boolean.TRUE);
             }else{
-                e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId?Boolean.TRUE:Boolean.FALSE);
-                if(CollectionUtils.isEmpty(sysUserPostList)){
-                    e.setManagerFlag(Boolean.FALSE);
-                }else{
-                    List<Long> userIdList = sysUserPostList.stream().map(SysUser::getUserId).collect(Collectors.toList());
-                    if(userIdList.contains(userId)){
-                        e.setManagerFlag(Boolean.TRUE);
-                    }else{
-                        e.setManagerFlag(Boolean.FALSE);
-                    }
-                }
+                e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+                e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+//                if(CollectionUtils.isEmpty(sysUserPostList)){
+//                    e.setManagerFlag(Boolean.FALSE);
+//                }else{
+//                    List<Long> userIdList = sysUserPostList.stream().map(SysUser::getUserId).collect(Collectors.toList());
+//                    if(userIdList.contains(userId)){
+//                        e.setManagerFlag(Boolean.TRUE);
+//                    }else{
+//                        e.setManagerFlag(Boolean.FALSE);
+//                    }
+//                }
             }
         });
         return resultList;
@@ -289,13 +290,14 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 //同意流转给主管
                 visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
                 //向主管发送消息提示
-                List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
+//                List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
                 SysUser sysUser = sysUserMapper.selectUserById(userId);
-                if(CollectionUtils.isNotEmpty(sysUserPostList)){
-                    for(SysUser obj:sysUserPostList){
+                SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
+//                if(CollectionUtils.isNotEmpty(sysUserPostList)){
+                    if(ObjectUtils.isNotEmpty(managerUser)){
                         WechatSend wechatSend = new WechatSend();
-                        if(StringUtils.isNotEmpty(obj.getOpenId())){
-                            wechatSend.setOpenId(obj.getOpenId());
+                        if(StringUtils.isNotEmpty(managerUser.getOpenId())){
+                            wechatSend.setOpenId(managerUser.getOpenId());
                             Map<String, WeChatTemplateMsg> map = new HashMap<>();
                             map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(sysUser.getNickName(), null));
                             map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
@@ -308,7 +310,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                             wechatService.sendMsg(wechatSend);
                         }
                     }
-                }
+//                }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
             visitorApplyReview.setApplyId(cmd.getApplyId());

@@ -113,6 +113,8 @@ public class VisitorApplyVo implements Serializable
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    private Long managerId;
+
     /**
      * 被访人flag
      */
