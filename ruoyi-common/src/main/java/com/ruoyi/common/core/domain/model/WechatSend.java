@@ -19,6 +19,8 @@ public class WechatSend {
     //@Schema(description = "openId",example = "oE-Fg535v1ON6gSu_WPdhwZ2WlSE")
     private String openId;
 
+    private String url;
+
     @NotNull(message = "推送内容格式不得为null！")
     @NotBlank(message = "推送内容格式不得为空！")
     //@Schema(description = "推送内容格式",example = "{\"keyword1\":{\"value\":\"helloWord\"}}")

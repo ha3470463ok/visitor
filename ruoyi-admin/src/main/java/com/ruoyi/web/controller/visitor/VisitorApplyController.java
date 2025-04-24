@@ -155,7 +155,11 @@ public class VisitorApplyController extends BaseController
     @Log(title = "访客预约主管批准")
     @PostMapping("/submit")
     public AjaxResult submit(@RequestBody @Validated VisitorApplySubmit cmd){
-        return toAjax(visitorApplyService.submit(cmd));
+        try{
+            return toAjax(visitorApplyService.submit(cmd));
+        }catch (Exception e){
+            return AjaxResult.error("文件上传异常"+e.getMessage());
+        }
     }
 
     /**

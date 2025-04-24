@@ -8,16 +8,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.ruoyi.common.config.AppletProperties;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.WeChatTemplateMsg;
 import com.ruoyi.common.core.domain.model.WechatSend;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.RedisHelper;
-import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.*;
+import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.domain.SysPost;
 import com.ruoyi.system.domain.SysUserPost;
@@ -46,6 +45,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collector;
@@ -344,7 +345,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         VisitorApplyRecord visitorApplyRecord = new VisitorApplyRecord();
         visitorApplyRecord.setApplyId(visitorApplyDb.getApplyId());
         visitorApplyRecord.setDoormanUserId(String.valueOf(userId));
-        visitorApplyRecord.setCreteTime(new Date());
+        visitorApplyRecord.setCreateTime(new Date());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
             // 0-进 1-出
@@ -353,6 +354,8 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         } else if (VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
             visitorApplyRecord.setType("1");
+        } else{
+            throw new RuntimeException("当前申请单状态异常");
         }
         visitorApplyRecordMapper.insert(visitorApplyRecord);
         return visitorApplyMapper.updateById(visitorApplyDb);
@@ -360,7 +363,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int submit(VisitorApplySubmit cmd) {
+    public int submit(VisitorApplySubmit cmd) throws IOException {
         Long userId = SecurityUtils.getUserId();
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
@@ -373,11 +376,36 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         visitorApplyReview.setReviewType("01");
         visitorApplyReview.setIntervieweeId(userId);
         visitorApplyReview.setIntervieweeStatus(Boolean.TRUE);
-        Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class);
+        Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class) == null
+                ? 1 : redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class);
         visitorApplyReview.setVersion(currentVersion);
         visitorApplyReview.setCreateBy(String.valueOf(userId));
         visitorApplyReview.setCreateTime(new Date());
         visitorApplyReviewMapper.insert(visitorApplyReview);
+        //本地生成一个二维码推送给访客
+        String filePath = RuoYiConfig.getProfile();
+        File file = new File(filePath+"/qr/"+StringUtils.format("{}", DateUtils.datePath()));
+        if(!file.exists()){
+            file.mkdirs();
+        }
+        QRCodeGenerator.generateQRCode("localhost:8080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        //消息推送
+        WechatSend wechatSend = new WechatSend();
+        String openId = "oE-Fg535v1ON6gSu_WPdhwZ2WlSE";
+        if(StringUtils.isNotEmpty(openId)){
+            wechatSend.setOpenId(openId);
+            wechatSend.setUrl("http://localhost:8080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
+            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+            StringBuffer stringBuffer = new StringBuffer();
+            stringBuffer.append(visitorApplyDb.getVisitorName());
+            stringBuffer.append("你提交的申请已审批通过");
+            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+            wechatSend.setMessage(JSONObject.toJSONString(map));
+            wechatService.sendMsg(wechatSend);
+        }
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 

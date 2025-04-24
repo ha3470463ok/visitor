@@ -3,6 +3,7 @@ package com.ruoyi.system.service.wechat.impl;
 import cn.hutool.core.convert.Convert;
 import com.alibaba.fastjson.TypeReference;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.client.OfficialAccountsClient;
 import com.ruoyi.common.config.AppletProperties;
 import com.ruoyi.common.constant.Constants;
@@ -51,10 +52,11 @@ public class IWechatServiceImpl implements IWechatService {
         });
         Map<String, Object> sendBody = new HashMap<>();
         sendBody.put("touser", openId);               // openId
-        //sendBody.put("url", "www.baidu.com");         // 点击模板信息跳转地址
+        sendBody.put("url", cmd.getUrl());         // 点击模板信息跳转地址
         sendBody.put("topcolor", "#FF0000");          // 顶色
         sendBody.put("data", sendMsg);                // 模板参数
         sendBody.put("template_id", templateId);      // 模板Id
+        log.info("推送模板消息主体为：{}", JSONObject.toJSONString(sendBody));
         String resultString = officialAccountsClient.sendMessage(accessToken, sendBody);
         Map<String, Object> tokenMap = com.alibaba.fastjson.JSON.parseObject(resultString, new TypeReference<Map<String, Object>>() {
         });

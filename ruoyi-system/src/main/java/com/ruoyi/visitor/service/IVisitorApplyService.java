@@ -1,5 +1,6 @@
 package com.ruoyi.visitor.service;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -93,7 +94,7 @@ public interface IVisitorApplyService
      * @param cmd
      * @return
      */
-    int submit(VisitorApplySubmit cmd);
+    int submit(VisitorApplySubmit cmd) throws IOException;
 
     /**
      * 统计本月预约的每天数量

@@ -29,6 +29,6 @@ public class VisitorApplyRecord implements Serializable {
     private String url;
 
     /** 创建时间*/
-    private Date creteTime;
+    private Date createTime;
 
 }
