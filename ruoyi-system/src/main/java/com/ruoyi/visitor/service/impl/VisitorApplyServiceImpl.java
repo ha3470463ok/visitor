@@ -166,7 +166,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 e.setManagerFlag(Boolean.TRUE);
             }else{
                 e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
-                e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+                if(ObjectUtils.isNotEmpty(e.getManagerId())){
+                    e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+                }
 //                if(CollectionUtils.isEmpty(sysUserPostList)){
 //                    e.setManagerFlag(Boolean.FALSE);
 //                }else{
