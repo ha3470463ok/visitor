@@ -50,6 +50,16 @@ public class SysUserController extends BaseController
     private ISysPostService postService;
 
     /**
+     * 获取用户列表不分页
+     */
+    @GetMapping("/listNoPage")
+    public AjaxResult listNoPage(SysUser user)
+    {
+        List<SysUser> list = userService.selectUserList(user);
+        return success(list);
+    }
+
+    /**
      * 获取用户列表
      */
     @PreAuthorize("@ss.hasPermi('system:user:list')")

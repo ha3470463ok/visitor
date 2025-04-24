@@ -201,6 +201,10 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
+            SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
+            if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
+                visitorApply.setManagerId(Long.valueOf(sysDept.getLeader()));
+            }
         }
         //向被访人推送消息
         WechatSend wechatSend = new WechatSend();
@@ -390,22 +394,22 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         }
         QRCodeGenerator.generateQRCode("localhost:8080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
-        WechatSend wechatSend = new WechatSend();
-        String openId = "oE-Fg535v1ON6gSu_WPdhwZ2WlSE";
-        if(StringUtils.isNotEmpty(openId)){
-            wechatSend.setOpenId(openId);
-            wechatSend.setUrl("http://localhost:8080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
-            Map<String, WeChatTemplateMsg> map = new HashMap<>();
-            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
-            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
-            StringBuffer stringBuffer = new StringBuffer();
-            stringBuffer.append(visitorApplyDb.getVisitorName());
-            stringBuffer.append("你提交的申请已审批通过");
-            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
-            wechatSend.setMessage(JSONObject.toJSONString(map));
-            wechatService.sendMsg(wechatSend);
-        }
+//        WechatSend wechatSend = new WechatSend();
+//        String openId = "oE-Fg535v1ON6gSu_WPdhwZ2WlSE";
+//        if(StringUtils.isNotEmpty(openId)){
+//            wechatSend.setOpenId(openId);
+//            wechatSend.setUrl("http://localhost:8080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
+//            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+//            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+//            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+//            StringBuffer stringBuffer = new StringBuffer();
+//            stringBuffer.append(visitorApplyDb.getVisitorName());
+//            stringBuffer.append("你提交的申请已审批通过");
+//            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+//            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+//            wechatSend.setMessage(JSONObject.toJSONString(map));
+//            wechatService.sendMsg(wechatSend);
+//        }
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 

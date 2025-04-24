@@ -102,7 +102,7 @@
         <el-row>
           <el-col :span="24" v-if="form.parentId !== 0">
             <el-form-item label="上级部门" prop="parentId">
-              <treeselect v-model="form.parentId" :options="deptOptions" :normalizer="normalizer" placeholder="选择上级部门" />
+              <treeselect v-model="form.parentId" :options="deptOptions" :normalizer="normalizer" placeholder="选择上级部门" @select="selectDeptId"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -121,7 +121,21 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="负责人" prop="leader">
-              <el-input v-model="form.leader" placeholder="请输入负责人" maxlength="20" />
+              <!-- <el-input v-model="form.leader" placeholder="请输入负责人" maxlength="20" /> -->
+              <el-select
+                filterable
+                v-model="form.leader"
+                placeholder="可输入部门名称/人员姓名搜索"
+                style="width: 100%"
+                clearable
+              >
+                <el-option
+                  v-for="user in userList"
+                  :key="user.userId"
+                  :label="user.dept.deptName + '-' + user.nickName"
+                  :value="user.userId"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -161,13 +175,15 @@
 import { listDept, getDept, delDept, addDept, updateDept, listDeptExcludeChild } from "@/api/system/dept";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-
+import { listUserNoPage } from "@/api/system/user";
 export default {
   name: "Dept",
   dicts: ['sys_normal_disable'],
   components: { Treeselect },
   data() {
     return {
+      deptId: "",
+      userList: [],
       // 遮罩层
       loading: true,
       // 显示搜索条件
@@ -223,6 +239,17 @@ export default {
     this.getList();
   },
   methods: {
+    selectDeptId(node, instanceId) {
+      this.deptId = node.deptId;
+      this.getUserList();
+    },
+    /** 查询不分页用户列表放入持证人下拉框 */
+    getUserList() {
+      const query = { deptId: this.deptId };
+      listUserNoPage(query).then((response) => {
+        this.userList = response.data;
+      });
+    },
     /** 查询部门列表 */
     getList() {
       this.loading = true;
@@ -294,6 +321,9 @@ export default {
     handleUpdate(row) {
       this.reset();
       getDept(row.deptId).then(response => {
+        if (response.data.leader != null) {
+          response.data.leader = Number(response.data.leader);
+        }
         this.form = response.data;
         this.open = true;
         this.title = "修改部门";
@@ -305,6 +335,8 @@ export default {
           }
         });
       });
+      this.deptId = row.deptId;
+      this.getUserList();
     },
     /** 提交按钮 */
     submitForm: function() {
