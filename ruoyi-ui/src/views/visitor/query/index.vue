@@ -98,7 +98,7 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row,'detail')"
+            @click="showDetail(scope.row,'detail')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -111,6 +111,27 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <!-- 详情接口-->
+    <el-dialog
+      :visible="detailViewVisible"
+      width="1000px"
+      append-to-body
+      @close="closeDetail"
+      class="fansdialog"
+    >
+    <div slot="title" style="display: flex; align-items: center">
+        <div style="margin-left: 10px">详情</div>
+      </div>
+      <detail
+        :key="dialogWindowKey"
+        :closeDetail="closeDetail"
+        ref="detailCallRanking"
+      ></detail>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="closeDetail">取 消</el-button>
+      </div>
+    </el-dialog>
 
     <!-- 添加或修改访客申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
@@ -170,10 +191,15 @@
 </template>
 
 <script>
+import detail from "./detail.vue"
 import { listApply, getApply, delApply, addApply, updateApply, audit, scanQrForAllow } from "@/api/visitor/apply";
 
 export default {
   name: "Apply",
+  components: {
+    detail
+
+  },
   data() {
     return {
       // 遮罩层
@@ -288,6 +314,8 @@ export default {
           { required: true, message: "审核状态不能为空", trigger: "blur" },
         ],
       },
+      detailViewVisible: false,
+      dialogWindowKey: ""
     };
   },
   created() {
@@ -358,22 +386,30 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
+    //关闭详情
+    closeDetail() {
+      this.detailViewVisible = false;
+    },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加访客申请";
     },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const applyId = row.applyId || this.ids
-      getApply(applyId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "访客申请审批";
-        this.submitform.applyId = row.applyId;
-      });
+
+    /************************展示详情*****************************/
+    showDetail(row,comefrom) {
+      this.detailViewVisible = true;
+      sessionStorage.setItem("applyId", row.applyId);
+      this.dialogWindowKey = new Date().getTime();
+      // this.reset();
+      // const applyId = row.applyId || this.ids
+      // getApply(applyId).then(response => {
+      //   this.form = response.data;
+      //   this.open = true;
+      //   this.title = "访客申请审批";
+      //   this.submitform.applyId = row.applyId;
+      // });
     },
     /** 提交按钮 */
     submitForm() {
@@ -414,3 +450,14 @@ export default {
   }
 };
 </script>
+
+<style lang="scss" scoped>
+//申请、详情页面整体往上
+.fansdialog {
+  ::v-deep {
+    .el-dialog__body {
+      padding-top: 0px;
+    }
+  }
+}
+</style>
