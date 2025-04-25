@@ -10,6 +10,7 @@ import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.RedisKey;
 import com.ruoyi.common.core.domain.model.WeChatTemplateMsg;
 import com.ruoyi.common.core.domain.model.WechatSend;
+import com.ruoyi.common.utils.http.HttpClientUtils;
 import com.ruoyi.system.service.wechat.IWechatService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -25,6 +27,10 @@ import java.util.concurrent.TimeUnit;
 @Service
 @Slf4j
 public class IWechatServiceImpl implements IWechatService {
+
+    private static final String REQUEST_URL = "https://api.weixin.qq.com/sns/oauth2/access_token";
+
+    private static final String GRANT_TYPE = "authorization_code";
 
     @Autowired
     private RedisTemplate redisTemplate;
@@ -65,6 +71,23 @@ public class IWechatServiceImpl implements IWechatService {
         String msgId = String.valueOf(tokenMap.get("msgid"));
         log.info("返回代码为：{}", msgId);
         return messageCode.equals("0") ? Boolean.TRUE : Boolean.FALSE;
+    }
+
+    @Override
+    public JSONObject getSessionKeyOrOpenId(String code) throws IOException {
+        Map<String, String> requestUrlParam = new HashMap<>();
+        // 小程序appId，自己补充
+        requestUrlParam.put("appid", appletProperties.getAppid());
+        // 小程序secret，自己补充
+        requestUrlParam.put("secret", appletProperties.getSecret());
+        // 小程序端返回的code
+        requestUrlParam.put("code", code);
+        // 默认参数
+        requestUrlParam.put("grant_type", GRANT_TYPE);
+
+        // 发送post请求读取调用微信接口获取openid用户唯一标识
+        String result = HttpClientUtils.doPost(REQUEST_URL, requestUrlParam);
+        return JSON.parseObject(result);
     }
 
     private String getAccessToken() {

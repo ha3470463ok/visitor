@@ -84,4 +84,8 @@ public class VisitorApplyAddCmd implements Serializable
     @ApiModelProperty("备注")
     private String remark;
 
+    /** 微信公众号code*/
+    @ApiModelProperty("wechatCode")
+    private String wechatCode;
+
 }

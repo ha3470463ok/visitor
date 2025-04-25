@@ -108,5 +108,8 @@ public class VisitorApply implements Serializable
     @ApiModelProperty("主管id")
     private Long managerId;
 
+    @ApiModelProperty("openId")
+    private String openId;
+
 
 }
