@@ -1,34 +1,48 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单编号" prop="applyCode">
-        <el-input
-          v-model="queryParams.applyCode"
-          placeholder="请输入申请单编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="来访人姓名" prop="visitorName">
-        <el-input
-          v-model="queryParams.visitorName"
-          placeholder="请输入来访人姓名"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="来访人企业" prop="company">
-        <el-input
-          v-model="queryParams.company"
-          placeholder="请输入来访人企业"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
+      <el-row :gutter="20">
+        <el-col :span="6" :offset="0">
+          <el-form-item label="申请单编号" prop="applyCode">
+            <el-input v-model="queryParams.applyCode" placeholder="请输入申请单编号" clearable
+              @keyup.enter.native="handleQuery" />
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="6" :offset="0">
+          <el-form-item label="来访人姓名" prop="visitorName">
+            <el-input v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
+              @keyup.enter.native="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6" :offset="0">
+          <el-form-item label="来访人企业" prop="company">
+            <el-input v-model="queryParams.company" placeholder="请输入来访人企业" clearable
+              @keyup.enter.native="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6" :offset="0">
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        </el-col>
+
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="6" :offset="0">
+          <el-form-item label="开始时间" prop="startTime">
+            <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
+              placeholder="请选择开始时间">
+            </el-date-picker>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6" :offset="0">
+          <el-form-item label="结束时间" prop="endTime">
+            <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
+              placeholder="请选择结束时间">
+            </el-date-picker>
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
@@ -65,14 +79,8 @@
         >删除</el-button>
       </el-col> -->
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['visitor:apply:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['visitor:apply:export']">导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -108,87 +116,64 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['visitor:apply:remove']"
           >删除</el-button> -->
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row,'detail')"
-          >详情</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
+          <el-button size="mini" type="text" icon="el-icon-edit"
+            @click="handleUpdate(scope.row, 'detail')">详情</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['visitor:apply:edit']"
-            v-if="scope.row.status == '01' && scope.row.intervieweeFlag"
-          >审批</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleSubmit(scope.row)"
+            v-if="scope.row.status == '01' && scope.row.intervieweeFlag">审批</el-button>
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleSubmit(scope.row)"
             v-hasPermi="['visitor:apply:submit']"
-            v-if="scope.row.status == '02' && scope.row.managerFlag"
-          >批准</el-button>
+            v-if="scope.row.status == '02' && scope.row.managerFlag">批准</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改访客申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="申请单编号" prop="applyCode">
-          <el-input v-model="form.applyCode" placeholder="请输入申请单编号" readonly/>
+          <el-input v-model="form.applyCode" placeholder="请输入申请单编号" readonly />
         </el-form-item>
         <el-form-item label="来访人姓名" prop="visitorName">
-          <el-input v-model="form.visitorName" placeholder="请输入来访人姓名" readonly/>
+          <el-input v-model="form.visitorName" placeholder="请输入来访人姓名" readonly />
         </el-form-item>
         <el-form-item label="手机号码" prop="mobile">
-          <el-input v-model="form.mobile" placeholder="请输入手机号码" readonly/>
+          <el-input v-model="form.mobile" placeholder="请输入手机号码" readonly />
         </el-form-item>
         <el-form-item label="来访人企业" prop="company">
-          <el-input v-model="form.company" placeholder="请输入来访人企业" readonly/>
+          <el-input v-model="form.company" placeholder="请输入来访人企业" readonly />
         </el-form-item>
         <el-form-item label="身份证号码" prop="idCard">
-          <el-input v-model="form.idCard" placeholder="请输入身份证号码" readonly/>
+          <el-input v-model="form.idCard" placeholder="请输入身份证号码" readonly />
         </el-form-item>
         <el-form-item label="被访人手机" prop="intervieweeMobile">
-          <el-input v-model="form.intervieweeMobile" placeholder="请输入被访人手机" readonly/>
+          <el-input v-model="form.intervieweeMobile" placeholder="请输入被访人手机" readonly />
         </el-form-item>
         <el-form-item label="被访人姓名" prop="intervieweeName">
-          <el-input v-model="form.intervieweeName" placeholder="请输入被访人姓名" readonly/>
+          <el-input v-model="form.intervieweeName" placeholder="请输入被访人姓名" readonly />
         </el-form-item>
         <el-form-item label="被访人部门" prop="intervieweeDeptName">
-          <el-input v-model="form.intervieweeDeptName" placeholder="请输入被访人部门" readonly/>
+          <el-input v-model="form.intervieweeDeptName" placeholder="请输入被访人部门" readonly />
         </el-form-item>
         <el-form-item label="预约时间" prop="appointmentTime">
-          <el-date-picker clearable
-            v-model="form.appointmentTime"
-            type="date"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择预约时间"
-            readonly>
+          <el-date-picker clearable v-model="form.appointmentTime" type="date" value-format="yyyy-MM-dd HH:mm:ss"
+            placeholder="请选择预约时间" readonly>
           </el-date-picker>
         </el-form-item>
         <el-form-item label="来访人数" prop="visitorNumber">
-          <el-input v-model="form.visitorNumber" placeholder="请输入来访人数" readonly/>
+          <el-input v-model="form.visitorNumber" placeholder="请输入来访人数" readonly />
         </el-form-item>
         <el-form-item label="来访事由" prop="reason">
-          <el-input v-model="form.reason" placeholder="请输入来访事由" readonly/>
+          <el-input v-model="form.reason" placeholder="请输入来访事由" readonly />
         </el-form-item>
         <el-form-item label="携带物品" prop="belongings">
-          <el-input v-model="form.belongings" placeholder="请输入携带物品" readonly/>
+          <el-input v-model="form.belongings" placeholder="请输入携带物品" readonly />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" readonly/>
+          <el-input v-model="form.remark" placeholder="请输入备注" readonly />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -198,32 +183,13 @@
     </el-dialog>
 
 
-    <el-dialog
-      title="预约审核"
-      :visible.sync="submitOpen"
-      width="600px"
-      append-to-body
-    >
-      <el-form
-        ref="submitform"
-        :model="submitform"
-        :rules="submitRules"
-        label-width="120px"
-      >
+    <el-dialog title="预约审核" :visible.sync="submitOpen" width="600px" append-to-body>
+      <el-form ref="submitform" :model="submitform" :rules="submitRules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="24" :offset="0">
             <el-form-item label="审核状态" prop="reviewStatus">
-              <el-select
-                v-model="submitform.reviewStatus"
-                placeholder="请选择审核状态"
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="item in flagOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                >
+              <el-select v-model="submitform.reviewStatus" placeholder="请选择审核状态" style="width: 100%">
+                <el-option v-for="item in flagOptions" :key="item.value" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -231,25 +197,17 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24" :offset="0">
-            <el-form-item
-              label="审核意见"
-              :rules="
-                submitform.reviewStatus == false
-                  ? [
-                      {
-                        required: true,
-                        message: '审核意见必填',
-                        trigger: 'blur',
-                      },
-                    ]
-                  : null
-              "
-            >
-              <el-input
-                type="textarea"
-                v-model="submitform.reviewComment"
-                placeholder="请输入审核意见"
-              />
+            <el-form-item label="审核意见" :rules="submitform.reviewStatus == false
+                ? [
+                  {
+                    required: true,
+                    message: '审核意见必填',
+                    trigger: 'blur',
+                  },
+                ]
+                : null
+              ">
+              <el-input type="textarea" v-model="submitform.reviewComment" placeholder="请输入审核意见" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -451,7 +409,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.applyId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -461,7 +419,7 @@ export default {
       this.title = "添加访客申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row,comefrom) {
+    handleUpdate(row, comefrom) {
       this.comefrom = comefrom;
       this.reset();
       const applyId = row.applyId || this.ids
@@ -495,12 +453,12 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const applyIds = row.applyId || this.ids;
-      this.$modal.confirm('是否确认删除访客申请编号为"' + applyIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除访客申请编号为"' + applyIds + '"的数据项？').then(function () {
         return delApply(applyIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => { });
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -509,41 +467,41 @@ export default {
       }, `apply_${new Date().getTime()}.xlsx`)
     },
     /****************审核******************/
-    handlePass(){
+    handlePass() {
       this.submitOpen = true;
     },
-    handleCancel(){
+    handleCancel() {
       this.submitOpen = false;
       this.submitReset();
     },
-    submit(){
+    submit() {
       this.$refs["submitform"].validate((valid) => {
-        if(valid){
+        if (valid) {
           audit(this.submitform).then(response => {
-          this.$modal.msgSuccess("操作成功");
-          this.cancel();
-          this.submitOpen = false;
-          this.getList();
-        });
+            this.$modal.msgSuccess("操作成功");
+            this.cancel();
+            this.submitOpen = false;
+            this.getList();
+          });
         }
       });
     },
     /*****************批准******************/
-    handleSubmit(row){
-      this.$confirm(' 是否批准编号为'+row.applyCode+'的预约单?', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          submit({applyId:row.applyId}).then(response => {
-            this.$message({
+    handleSubmit(row) {
+      this.$confirm(' 是否批准编号为' + row.applyCode + '的预约单?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        submit({ applyId: row.applyId }).then(response => {
+          this.$message({
             type: 'success',
             message: '操作成功!'
-            });
-            this.getList();
           });
-        }).catch(() => {         
+          this.getList();
         });
+      }).catch(() => {
+      });
     }
   }
 };

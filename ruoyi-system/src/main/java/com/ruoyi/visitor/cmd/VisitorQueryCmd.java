@@ -3,6 +3,7 @@ package com.ruoyi.visitor.cmd;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 
 @Data
 public class VisitorQueryCmd implements Serializable {
@@ -23,5 +24,9 @@ public class VisitorQueryCmd implements Serializable {
 
     /** 01-代表被访人审批列表 02-门岗审批列表*/
     private String queryType;
+
+    private Date startTime;
+
+    private Date endTime;
 
 }
