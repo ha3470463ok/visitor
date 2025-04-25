@@ -1,22 +1,16 @@
 package com.ruoyi.web.controller.visitor;
 
-import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.enums.SexEnum;
-import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorApplySubmit;
 import com.ruoyi.visitor.cmd.VisitorQueryCmd;
-import com.ruoyi.visitor.convert.VisitorApplyConvert;
 import com.ruoyi.visitor.domain.VisitorApply;
 import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
@@ -27,7 +21,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
@@ -44,12 +37,6 @@ public class VisitorApplyController extends BaseController
 {
     @Autowired
     private IVisitorApplyService visitorApplyService;
-
-    @Autowired
-    private VisitorApplyConvert visitorApplyConvert;
-
-    @Resource
-    private SysUserMapper sysUserMapper;
 
     /**
      * 查询访客申请列表
@@ -170,5 +157,7 @@ public class VisitorApplyController extends BaseController
     public AjaxResult scanQrForAllow(@PathVariable("applyCode") String applyCode){
         return toAjax(visitorApplyService.scanQrForAllow(applyCode));
     }
+
+
 
 }

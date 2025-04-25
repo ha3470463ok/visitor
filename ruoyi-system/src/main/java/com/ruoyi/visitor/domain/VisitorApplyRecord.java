@@ -1,7 +1,9 @@
 package com.ruoyi.visitor.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -22,13 +24,20 @@ public class VisitorApplyRecord implements Serializable {
     /** 进出标志：0-进 1-出*/
     private String type;
 
+    @TableField(exist = false)
+    private String typeCn;
+
     /** 门岗人员id*/
     private String doormanUserId;
+
+    @TableField(exist = false)
+    private String doormanUserName;
 
     /** 照片路径*/
     private String url;
 
     /** 创建时间*/
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
 }
