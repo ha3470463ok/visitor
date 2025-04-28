@@ -90,11 +90,11 @@
             }
           },
           legend: {
-            data: ['actual']
+            data: ['实际']
           },
           series: [
           {
-            name: 'actual',
+            name: '实际',
             smooth: true,
             type: 'line',
             itemStyle: {
