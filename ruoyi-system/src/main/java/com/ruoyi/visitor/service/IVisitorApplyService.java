@@ -120,4 +120,10 @@ public interface IVisitorApplyService
      */
     Map<String, Object> tjNumPeerTodo();
 
+    /**
+     * 获取访客列表
+     * @param list
+     * @return
+     */
+    List<VisitorApplyVo> getVisitorApplyVosNoAuth(List<VisitorApply> list);
 }

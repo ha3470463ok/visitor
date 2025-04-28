@@ -3,7 +3,6 @@ package com.ruoyi.visitor.service.impl;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
-import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
@@ -17,10 +16,7 @@ import com.ruoyi.common.core.domain.model.WechatSend;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
 import com.ruoyi.common.utils.*;
-import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
-import com.ruoyi.system.domain.SysPost;
-import com.ruoyi.system.domain.SysUserPost;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
@@ -50,8 +46,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collector;
-import java.util.stream.Collectors;
 
 /**
  * 访客申请Service业务层处理
@@ -179,16 +173,6 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 if(ObjectUtils.isNotEmpty(e.getManagerId())){
                     e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 }
-//                if(CollectionUtils.isEmpty(sysUserPostList)){
-//                    e.setManagerFlag(Boolean.FALSE);
-//                }else{
-//                    List<Long> userIdList = sysUserPostList.stream().map(SysUser::getUserId).collect(Collectors.toList());
-//                    if(userIdList.contains(userId)){
-//                        e.setManagerFlag(Boolean.TRUE);
-//                    }else{
-//                        e.setManagerFlag(Boolean.FALSE);
-//                    }
-//                }
             }
         });
         return resultList;
@@ -522,6 +506,22 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         map.put("doorNum",doorList.size());
         map.put("queryNum",visitorApplyList.size());
         return map;
+    }
+
+    @Override
+    public List<VisitorApplyVo> getVisitorApplyVosNoAuth(List<VisitorApply> list) {
+        List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
+        resultList.forEach(e -> {
+            e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
+            if (ObjectUtils.isNotEmpty(sysUser)) {
+                e.setIntervieweeName(sysUser.getNickName());
+            }
+            e.setSexCn(SexEnum.getDescByCode(e.getSex()));
+            e.setIntervieweeFlag(Boolean.FALSE);
+            e.setManagerFlag(Boolean.FALSE);
+        });
+        return resultList;
     }
 
 }

@@ -62,7 +62,7 @@ public class VisitorApplyController extends BaseController
     {
         startPage();
         List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
-        List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVos(list);
+        List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVosNoAuth(list);
         return getDataTable(list,resultList);
     }
 
