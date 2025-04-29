@@ -122,7 +122,7 @@
       <el-table-column label="审批状态" align="center" prop="statusCn" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="showDetail(scope.row, 'detail')">详情</el-button>
+          <el-button size="mini" type="text" icon="el-icon-info" @click="showDetail(scope.row, 'detail')">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
