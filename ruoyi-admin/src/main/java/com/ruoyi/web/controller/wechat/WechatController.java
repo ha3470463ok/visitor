@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 /**
- * 微信小程序登录
+ * 微信公众号获取openId回调
  *
  * @author shenhj
  * @date 2022/11/22 8:58

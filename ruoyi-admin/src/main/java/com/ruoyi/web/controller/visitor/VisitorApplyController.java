@@ -98,7 +98,7 @@ public class VisitorApplyController extends BaseController
     //@Log(title = "访客申请", businessType = BusinessType.INSERT)
     @PostMapping
     @Anonymous
-    public AjaxResult add(@Validated @RequestBody VisitorApplyAddCmd cmd)
+    public AjaxResult add(@RequestBody @Validated  VisitorApplyAddCmd cmd)
     {
         return toAjax(visitorApplyService.insertVisitorApply(cmd));
     }
