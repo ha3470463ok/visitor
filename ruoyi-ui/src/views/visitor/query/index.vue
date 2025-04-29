@@ -44,6 +44,23 @@
             </el-date-picker>
           </el-form-item>
         </el-col>
+        <el-col :span="6" :offset="0">
+          <el-form-item label="审批状态" prop="status">
+          <el-select
+            v-model="queryParams.status"
+            placeholder="请选择状态"
+            style="width: 100%"
+          >
+          <el-option
+              v-for="dict in dict.type.visitor_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+        </el-col>
        
       </el-row>
     </el-form>
@@ -185,8 +202,8 @@ export default {
   name: "Apply",
   components: {
     detail
-
   },
+  dicts: ["visitor_status"],
   data() {
     return {
       // 遮罩层
@@ -304,7 +321,9 @@ export default {
         ],
       },
       detailViewVisible: false,
-      dialogWindowKey: ""
+      dialogWindowKey: "",
+      // 审批状态
+      statusList: []
     };
   },
   created() {
