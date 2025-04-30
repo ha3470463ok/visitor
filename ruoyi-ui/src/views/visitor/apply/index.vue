@@ -116,7 +116,7 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['visitor:apply:remove']"
           >删除</el-button> -->
-          <el-button size="mini" type="text" icon="el-icon-info"
+          <el-button size="mini" type="text" icon="el-icon-document"
             @click="handleUpdate(scope.row, 'detail')">详情</el-button>
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['visitor:apply:edit']"

@@ -4,6 +4,9 @@
             <el-tab-pane label="访客申请详情" name="applyDetail">
                 <ApplyDetail></ApplyDetail>
             </el-tab-pane>
+            <el-tab-pane label="历史审批记录" name="historyAuditDetail">
+                <HistoryAuditDetail></HistoryAuditDetail>
+            </el-tab-pane>
             <el-tab-pane label="访客进出记录" name="applyRecordDetail">
                 <ApplyRecordDetail></ApplyRecordDetail>
             </el-tab-pane>
@@ -14,11 +17,13 @@
 <script>
 import ApplyDetail from './applyDetail.vue';
 import ApplyRecordDetail from './applyRecordDetail.vue';
+import HistoryAuditDetail from '../../components/historyAuditDetail.vue';
 
 export default {
     components: {
         ApplyDetail,
-        ApplyRecordDetail
+        ApplyRecordDetail,
+        HistoryAuditDetail
     },
     created() {
 

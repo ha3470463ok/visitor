@@ -1,6 +1,7 @@
 package com.ruoyi.visitor.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
@@ -14,7 +15,7 @@ public class VisitorApplyReview implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 主键id*/
-    @TableId(value = "reviewId",type = IdType.AUTO)
+    @TableId(value = "review_id",type = IdType.AUTO)
     private Long reviewId;
 
     /** 申请id*/
@@ -26,8 +27,14 @@ public class VisitorApplyReview implements Serializable {
     /** 被受访人id*/
     private Long intervieweeId;
 
+    @TableField(exist = false)
+    private String intervieweeName;
+
     /** 被访人审批状态*/
     private Boolean intervieweeStatus;
+
+    @TableField(exist = false)
+    private String intervieweeStatusCn;
 
     /** 被受访人审核意见*/
     private String intervieweeComment;
