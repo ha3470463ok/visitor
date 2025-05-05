@@ -349,7 +349,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int scanQrForAllow(String applyCode) {
-        Long userId = SecurityUtils.getUserId();
+        Long userId;
+        try{
+            userId = SecurityUtils.getUserId();
+        }catch (Exception e){
+            userId = 0L;
+        }
         VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode, applyCode));
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
@@ -400,13 +405,13 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         if(!file.exists()){
             file.mkdirs();
         }
-        QRCodeGenerator.generateQRCode("localhost:8080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
         WechatSend wechatSend = new WechatSend();
         String openId = visitorApplyDb.getOpenId();
         if(StringUtils.isNotEmpty(openId)){
             wechatSend.setOpenId(openId);
-            wechatSend.setUrl("http://localhost:8080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
+            wechatSend.setUrl("http://localhost:18080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
             Map<String, WeChatTemplateMsg> map = new HashMap<>();
             map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
             map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
