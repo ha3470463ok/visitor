@@ -405,7 +405,8 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         if(!file.exists()){
             file.mkdirs();
         }
-        QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        QRCodeGenerator.generateQRCode("http://localhost:9090/#/pages/visitor/door/index",file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
         WechatSend wechatSend = new WechatSend();
         String openId = visitorApplyDb.getOpenId();
