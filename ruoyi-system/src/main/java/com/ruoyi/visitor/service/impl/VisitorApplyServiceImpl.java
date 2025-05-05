@@ -348,14 +348,14 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int scanQrForAllow(String applyCode) {
+    public int scanQrForAllow(Long applyId) {
         Long userId;
         try{
             userId = SecurityUtils.getUserId();
         }catch (Exception e){
             userId = 0L;
         }
-        VisitorApply visitorApplyDb = visitorApplyMapper.selectOne(new LambdaQueryWrapper<VisitorApply>().eq(VisitorApply::getApplyCode, applyCode));
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(applyId);
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
@@ -406,7 +406,7 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             file.mkdirs();
         }
         //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
-        QRCodeGenerator.generateQRCode("http://localhost:9090/#/pages/visitor/door/index",file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        QRCodeGenerator.generateQRCode("http://localhost:9090/#/pages/visitor/door/doorDetail?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
         WechatSend wechatSend = new WechatSend();
         String openId = visitorApplyDb.getOpenId();

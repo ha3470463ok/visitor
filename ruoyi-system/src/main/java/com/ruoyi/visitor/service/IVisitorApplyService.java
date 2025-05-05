@@ -84,10 +84,10 @@ public interface IVisitorApplyService
 
     /**
      * 门岗扫二维码允许同行
-     * @param applyCode
+     * @param applyId
      * @return
      */
-    int scanQrForAllow(String applyCode);
+    int scanQrForAllow(Long applyId);
 
     /**
      * 主管批准
