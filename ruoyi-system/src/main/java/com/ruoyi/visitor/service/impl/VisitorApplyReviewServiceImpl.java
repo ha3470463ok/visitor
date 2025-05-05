@@ -36,7 +36,7 @@ public class VisitorApplyReviewServiceImpl implements IVisitorApplyReviewService
                 e.setIntervieweeName(sysUser.getNickName());
             }
             if(ObjectUtils.isNotEmpty(e.getIntervieweeStatus())){
-                e.setIntervieweeStatusCn(e.getIntervieweeStatus()?"驳回":"同意");
+                e.setIntervieweeStatusCn(e.getIntervieweeStatus()?"同意":"驳回");
             }
         });
         return resultList;

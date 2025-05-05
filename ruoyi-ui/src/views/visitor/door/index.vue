@@ -297,7 +297,7 @@ export default {
         ]
       },
       scanOpen: false,
-      applyCode: null,
+      applyId: null,
       scanContent: null,
     };
   },
@@ -420,14 +420,14 @@ export default {
         this.scanContent = "是否完结？";
       }
       this.scanOpen = true;
-      this.applyCode = row.applyCode;
+      this.applyId = row.applyId;
     },
     scanCancel() {
       this.scanOpen = false;
-      this.applyCode = null;
+      this.applyId = null;
     },
     scanSubmit() {
-      scanQrForAllow(this.applyCode).then(response => {
+      scanQrForAllow(this.applyId).then(response => {
         this.scanOpen = false;
         this.$modal.msgSuccess("操作成功");
         this.getList();
