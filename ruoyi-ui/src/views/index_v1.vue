@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard-editor-container">
 
-    <!-- <panel-group @handleSetLineChartData="handleSetLineChartData" /> -->
+    <panel-group/>
     <el-row :gutter="20">
       <el-col :span="24">
         <div class="chart-wrapper" style="height: 24.5vw">

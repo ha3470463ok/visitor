@@ -7,3 +7,11 @@ export function tjDailyNum() {
     method: 'get'
   })
 }
+
+// 查询各个环节下面的统计数量
+export function tjNumPeerTodo() {
+	return request({
+		url: '/dashboard/tjNumPeerTodo',
+		method: 'get'
+	})
+}
