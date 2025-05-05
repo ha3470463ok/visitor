@@ -139,5 +139,5 @@ wx:
   keyword3:
 
 qr:
-  doorDetailUrl: http://61.155.83.150:9090/#/pages/visitor/door/doorDetail
+  doorDetailUrl: http://61.155.83.150:9510/#/pages/visitor/door/doorDetail
   prefixUrl: http://61.155.83.150:18080/profile/qr/
