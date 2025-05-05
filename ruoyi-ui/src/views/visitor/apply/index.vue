@@ -118,10 +118,10 @@
           >删除</el-button> -->
           <el-button size="mini" type="text" icon="el-icon-document"
             @click="handleUpdate(scope.row, 'detail')">详情</el-button>
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+          <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleUpdate(scope.row)"
             v-hasPermi="['visitor:apply:edit']"
             v-if="scope.row.status == '01' && scope.row.intervieweeFlag">审批</el-button>
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleSubmit(scope.row)"
+          <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleSubmit(scope.row)"
             v-hasPermi="['visitor:apply:submit']"
             v-if="scope.row.status == '02' && scope.row.managerFlag">批准</el-button>
         </template>
