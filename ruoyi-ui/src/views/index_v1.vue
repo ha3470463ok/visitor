@@ -7,6 +7,29 @@
         <div class="chart-wrapper" style="height: 24.5vw">
         <div style="display: flex; width: 100%; position: relative">
           <div style="font-weight: bold">访客申请月度统计</div>
+          <div style="position: absolute; right: 50px">
+              <el-button
+                style="padding: 10px 1px; width: 3vw"
+                autofocus
+                @click="countByMonth"
+                >一个月</el-button
+              >
+              <el-button
+                style="padding: 10px 1px; width: 3vw; margin: 0"
+                @click="countByWeek"
+                >近一周</el-button
+              >
+              <!-- <el-date-picker
+                v-model="timeList"
+                type="datetimerange"
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                style="margin-left: 0.7vw"
+                @change="countBySelf"
+              >
+              </el-date-picker> -->
+            </div>
         </div>
           <month-chart style="height: 100%" :chart-data="lineChartData" />
         </div>
@@ -42,7 +65,7 @@ import RaddarChart from './dashboard/RaddarChart'
 import PieChart from './dashboard/PieChart'
 import BarChart from './dashboard/BarChart'
 import MonthChart from './dashboard/MonthChart.vue'
-import { tjDailyNum } from "@/api/statistics/dashboard"
+import { tjDailyNum,tjWeeklyNum } from "@/api/statistics/dashboard"
 
 
 const lineChartData = {
@@ -97,6 +120,17 @@ export default {
     VisitorTodoCount(){
       tjDailyNum().then((res) => {
         this.lineChartData = res.data;
+      });
+    },
+    //点击本月，本周切换
+    countByMonth(){
+      this.VisitorTodoCount();
+    },
+    countByWeek(){
+      tjWeeklyNum().then((res) => {
+        console.log(res.data)
+        this.lineChartData.dateIndex = res.data.categories;
+        this.lineChartData.actualData = res.data.dataList;
       });
     }
   }
