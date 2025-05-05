@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.visitor.mapper.VisitorApplyMapper">
+
+	<select id="selectApplyListByMine" resultType="com.ruoyi.visitor.domain.VisitorApply">
+		select * from visitor_apply
+		<where>
+		   <if test="cmd.status != null and cmd.status !=''">
+			   and status = #{cmd.status}
+		   </if>
+		   <if test="cmd.applyCode != null and cmd.applyCode !=''">
+			   and apply_code like concat('%',#{cmd.applyCode},'%')
+		   </if>
+		   <if test="cmd.visitorName != null and cmd.visitorName !=''">
+			   and visitor_name like concat('%',#{cmd.visitorName},'%')
+		   </if>
+		   <if test="cmd.company != null and cmd.company !=''">
+			   and company like concat('%',#{cmd.company},'%')
+		   </if>
+		   <if test="cmd.startTime !=null">
+			   and create_time &gt; #{cmd.startTime}
+		   </if>
+		   <if test="cmd.endTime !=null">
+			   and create_time &lt; #{cmd.endTime}
+		   </if>
+		   <choose>
+			   <when test='cmd.queryType == "01" and adminFlag'>
+			      and status in ('01','02')
+			   </when>
+			   <when test='cmd.queryType == "01" and !adminFlag'>
+			      and (
+			        (status = '01' and interviewee_id = #{userId}) or
+			        (status = '02' and manager_id = #{userId})
+				   )
+			   </when>
+			   <when test='cmd.queryType == "02"'>
+				   and status in ('03','04')
+			   </when>
+		   </choose>
+		</where>
+		order by create_time desc
+	</select>
+</mapper>

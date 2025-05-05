@@ -125,4 +125,9 @@ public class VisitorApplyVo implements Serializable
      */
     private Boolean managerFlag;
 
+    /**
+     * 保安flag
+     */
+    private Boolean doormanFlag;
+
 }

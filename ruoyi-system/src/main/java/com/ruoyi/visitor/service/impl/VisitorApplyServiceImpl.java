@@ -127,32 +127,9 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
      */
     @Override
     public List<VisitorApply> selectVisitorApplyList(VisitorQueryCmd cmd) {
-        LambdaQueryWrapper<VisitorApply> qw = new LambdaQueryWrapper<>();
-        if ("01".equals(cmd.getQueryType())) {
-            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已提交.getCode(), VisitorStatusEnum.审核中.getCode()));
-        } else if ("02".equals(cmd.getQueryType())) {
-            qw.in(VisitorApply::getStatus, Arrays.asList(VisitorStatusEnum.已审核.getCode(), VisitorStatusEnum.已放行.getCode()));
-        }
-        if (StringUtils.isNotEmpty(cmd.getStatus())) {
-            qw.eq(VisitorApply::getStatus, cmd.getStatus());
-        }
-        if (StringUtils.isNotEmpty(cmd.getApplyCode())) {
-            qw.like(VisitorApply::getApplyCode, cmd.getApplyCode());
-        }
-        if (StringUtils.isNotEmpty(cmd.getVisitorName())) {
-            qw.like(VisitorApply::getVisitorName, cmd.getVisitorName());
-        }
-        if (StringUtils.isNotEmpty(cmd.getCompany())) {
-            qw.like(VisitorApply::getCompany, cmd.getCompany());
-        }
-        if(ObjectUtils.isNotEmpty(cmd.getStartTime())){
-            qw.gt(VisitorApply::getCreateTime,DateUtil.beginOfDay(cmd.getStartTime()));
-        }
-        if(ObjectUtils.isNotEmpty(cmd.getEndTime())){
-            qw.lt(VisitorApply::getCreateTime,DateUtil.endOfDay(cmd.getEndTime()));
-        }
-        qw.orderByDesc(VisitorApply::getCreateTime);
-        List<VisitorApply> list = visitorApplyMapper.selectList(qw);
+        Long userId = SecurityUtils.getUserId();
+        Boolean adminFlag = SecurityUtils.isAdmin(userId);
+        List<VisitorApply> list = visitorApplyMapper.selectApplyListByMine(adminFlag,userId,cmd);
         if (CollectionUtils.isEmpty(list)) {
             return Lists.newArrayList();
         }
@@ -175,10 +152,16 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             if(adminFlag){
                 e.setIntervieweeFlag(Boolean.TRUE);
                 e.setManagerFlag(Boolean.TRUE);
+                e.setDoormanFlag(Boolean.TRUE);
             }else{
                 e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 if(ObjectUtils.isNotEmpty(e.getManagerId())){
                     e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+                }
+                if(SecurityUtils.hasRole("door")){
+                    e.setDoormanFlag(Boolean.TRUE);
+                }else{
+                    e.setDoormanFlag(Boolean.FALSE);
                 }
             }
         });

@@ -18,7 +18,7 @@ import java.util.Date;
  * @date 2025-04-16
  */
 @Data
-@ApiModel(value = "UserEntity", description = "用户实体")
+@ApiModel(value = "visitorApply", description = "用户实体")
 public class VisitorApply implements Serializable
 {
     private static final long serialVersionUID = 1L;

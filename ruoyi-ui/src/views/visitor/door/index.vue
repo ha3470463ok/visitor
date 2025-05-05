@@ -120,9 +120,9 @@
           <el-button size="mini" type="text" icon="el-icon-document" @click="handleUpdate(scope.row, 'detail')"
             v-hasPermi="['visitor:apply:query']">详情</el-button>
           <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleScan(scope.row)"
-            v-if="scope.row.status == '03'">放行</el-button>
+            v-if="scope.row.status == '03' && scope.row.doormanFlag">放行</el-button>
           <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleScan(scope.row)"
-            v-if="scope.row.status == '04'">完结</el-button>
+            v-if="scope.row.status == '04' && scope.row.doormanFlag">完结</el-button>
         </template>
       </el-table-column>
     </el-table>
