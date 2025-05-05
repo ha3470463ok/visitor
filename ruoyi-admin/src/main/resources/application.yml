@@ -137,3 +137,7 @@ wx:
   keyword1:
   keyword2:
   keyword3:
+
+qr:
+  doorDetailUrl: http://localhost:9090/#/pages/visitor/door/doorDetail
+  prefixUrl: http://localhost:18080/profile/qr/

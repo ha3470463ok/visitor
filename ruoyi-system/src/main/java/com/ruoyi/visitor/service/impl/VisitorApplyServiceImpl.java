@@ -36,6 +36,7 @@ import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import org.apache.commons.compress.utils.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.support.atomic.RedisAtomicLong;
 import org.springframework.stereotype.Service;
@@ -91,6 +92,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
 
     @Resource
     private IWechatService iWechatService;
+
+    @Value("${qr.doorDetailUrl}")
+    private String doorDetailUrl;
+
+    @Value("${qr.prefixUrl}")
+    private String prefixUrl;
 
     /**
      * 查询访客申请
@@ -406,13 +413,13 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             file.mkdirs();
         }
         //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
-        QRCodeGenerator.generateQRCode("http://localhost:9090/#/pages/visitor/door/doorDetail?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
         WechatSend wechatSend = new WechatSend();
         String openId = visitorApplyDb.getOpenId();
         if(StringUtils.isNotEmpty(openId)){
             wechatSend.setOpenId(openId);
-            wechatSend.setUrl("http://localhost:18080/profile/qr/"+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
+            wechatSend.setUrl(prefixUrl+StringUtils.format("{}", DateUtils.datePath())+File.separator+visitorApplyDb.getApplyCode()+".png");
             Map<String, WeChatTemplateMsg> map = new HashMap<>();
             map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
             map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
