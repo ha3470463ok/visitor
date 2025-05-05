@@ -127,8 +127,15 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
      */
     @Override
     public List<VisitorApply> selectVisitorApplyList(VisitorQueryCmd cmd) {
-        Long userId = SecurityUtils.getUserId();
-        Boolean adminFlag = SecurityUtils.isAdmin(userId);
+        Long userId;
+        Boolean adminFlag;
+        try{
+            userId = SecurityUtils.getUserId();
+            adminFlag = SecurityUtils.isAdmin(userId);
+        }catch (Exception e){
+            userId = 0L;
+            adminFlag = Boolean.FALSE;
+        }
         List<VisitorApply> list = visitorApplyMapper.selectApplyListByMine(adminFlag,userId,cmd);
         if (CollectionUtils.isEmpty(list)) {
             return Lists.newArrayList();
