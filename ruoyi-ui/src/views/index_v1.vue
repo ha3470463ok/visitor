@@ -9,13 +9,13 @@
           <div style="font-weight: bold">访客申请月度统计</div>
           <div style="position: absolute; right: 50px">
               <el-button
-                style="padding: 10px 1px; width: 3vw"
+                style="padding: 10px 1px; width: 4vw"
                 autofocus
                 @click="countByMonth"
                 >一个月</el-button
               >
               <el-button
-                style="padding: 10px 1px; width: 3vw; margin: 0"
+                style="padding: 10px 1px; width: 4vw; margin: 1"
                 @click="countByWeek"
                 >近一周</el-button
               >

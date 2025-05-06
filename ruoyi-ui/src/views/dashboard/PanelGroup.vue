@@ -7,7 +7,7 @@
         </div>
         <div class="card-panel-description">
           <div class="card-panel-text">
-            代办审批
+            待办审批
           </div>
           <count-to :start-val="0" :end-val=applyNum :duration="2600" class="card-panel-num" />
         </div>
