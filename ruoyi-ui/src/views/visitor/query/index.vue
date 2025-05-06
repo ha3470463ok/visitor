@@ -123,6 +123,19 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-document" @click="showDetail(scope.row, 'detail')">详情</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="discard(scope.row)"
+            v-if="
+              scope.row.intervieweeFlag == true &&
+              scope.row.status !== '00' &&
+              scope.row.status !== '05' &&  
+              scope.row.status !== '06' 
+            "
+            >作废</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -196,7 +209,7 @@
 
 <script>
 import detail from "./detail.vue"
-import { listApply, getApply, delApply, addApply, updateApply, audit, scanQrForAllow } from "@/api/visitor/apply";
+import { listApply, discard, delApply, addApply, updateApply } from "@/api/visitor/apply";
 
 export default {
   name: "Apply",
@@ -455,7 +468,24 @@ export default {
         ...this.queryParams
       }, `apply_${new Date().getTime()}.xlsx`)
     },
-  }
+      /** 作废 */
+    discard(row){
+      this.$modal.confirm('是否确认作废访客申请编号为"' + row.applyCode + '"的预约单？','提示',{
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        discard({ applyId: row.applyId }).then(response => {
+          this.$message({
+            type: 'success',
+            message: '操作成功!'
+          });
+          this.getList();
+        })
+      }).catch(() => { });
+    },
+  },
+
 };
 </script>
 

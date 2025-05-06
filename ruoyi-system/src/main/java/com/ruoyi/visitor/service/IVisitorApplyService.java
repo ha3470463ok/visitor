@@ -126,4 +126,11 @@ public interface IVisitorApplyService
      * @return
      */
     List<VisitorApplyVo> getVisitorApplyVosNoAuth(List<VisitorApply> list);
+
+    /**
+     * 作废申请
+     * @param cmd
+     * @return
+     */
+    int discard(VisitorApplySubmit cmd);
 }

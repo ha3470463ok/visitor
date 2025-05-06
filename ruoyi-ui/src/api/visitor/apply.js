@@ -68,3 +68,12 @@ export function scanQrForAllow(applyCode){
     method: 'get'
   })
 }
+
+// 废弃申请
+export function discard(data){
+  return request({
+    url: '/visitor/apply/discard',
+    method: 'post',
+    data: data
+  })
+}

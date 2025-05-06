@@ -159,6 +159,17 @@ public class VisitorApplyController extends BaseController
         return toAjax(visitorApplyService.scanQrForAllow(applyId));
     }
 
+    /**
+     * 作废申请
+     * @param cmd
+     * @return
+     */
+    @Log(title = "作废申请")
+    @PostMapping("/discard")
+    public AjaxResult discard(@RequestBody @Validated VisitorApplySubmit cmd){
+        return toAjax(visitorApplyService.discard(cmd));
+    }
+
 
 
 }

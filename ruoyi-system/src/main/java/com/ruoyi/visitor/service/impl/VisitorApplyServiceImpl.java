@@ -527,4 +527,15 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         return resultList;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int discard(VisitorApplySubmit cmd) {
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
+        if(ObjectUtils.isEmpty(visitorApplyDb)){
+            throw new RuntimeException("查询不到预约申请信息");
+        }
+        visitorApplyDb.setStatus(VisitorStatusEnum.已废弃.getCode());
+        return visitorApplyMapper.updateById(visitorApplyDb);
+    }
+
 }
