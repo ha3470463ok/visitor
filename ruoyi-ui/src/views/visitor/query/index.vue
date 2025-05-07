@@ -1,68 +1,46 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
-      <el-row :gutter="20">
-        <el-col :span="6" :offset="0">
-          <el-form-item label="申请单编号" prop="applyCode">
-            <el-input v-model="queryParams.applyCode" placeholder="请输入申请单编号" clearable
-              @keyup.enter.native="handleQuery" />
-          </el-form-item>
-        </el-col>
 
-        <el-col :span="6" :offset="0">
-          <el-form-item label="来访人姓名" prop="visitorName">
-            <el-input v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
-              @keyup.enter.native="handleQuery" />
-          </el-form-item>
-        </el-col>
+      <el-form-item label="申请单编号" prop="applyCode">
+        <el-input style="width: 240px" v-model="queryParams.applyCode" placeholder="请输入申请单编号" clearable
+          @keyup.enter.native="handleQuery" />
+      </el-form-item>
 
-        <el-col :span="6" :offset="0">
-          <el-form-item label="来访人企业" prop="company">
-            <el-input v-model="queryParams.company" placeholder="请输入来访人企业" clearable
-              @keyup.enter.native="handleQuery" />
-          </el-form-item>
-        </el-col>
+      <el-form-item label="来访人姓名" prop="visitorName">
+        <el-input style="width: 240px" v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
+          @keyup.enter.native="handleQuery" />
+      </el-form-item>
 
-        <el-col :span="6" :offset="0">
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-        </el-col>
-      </el-row>
+      <el-form-item label="来访人企业" prop="company">
+        <el-input style="width: 240px" v-model="queryParams.company" placeholder="请输入来访人企业" clearable
+          @keyup.enter.native="handleQuery" />
+      </el-form-item>
 
-      <el-row :gutter="20">
-        <el-col :span="6" :offset="0">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
-              placeholder="请选择开始时间">
-            </el-date-picker>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6" :offset="0">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
-              placeholder="请选择结束时间">
-            </el-date-picker>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6" :offset="0">
-          <el-form-item label="审批状态" prop="status">
-          <el-select
-            v-model="queryParams.status"
-            placeholder="请选择状态"
-            style="width: 100%"
-          >
-          <el-option
-              v-for="dict in dict.type.visitor_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            >
-            </el-option>
-          </el-select>
-        </el-form-item>
-        </el-col>
-       
-      </el-row>
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
+          placeholder="请选择开始时间">
+        </el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
+          placeholder="请选择结束时间">
+        </el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="审批状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择状态" style="width: 240px">
+          <el-option v-for="dict in dict.type.visitor_status" :key="dict.value" :label="dict.label" :value="dict.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
+
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+
     </el-form>
 
     <el-row :gutter="10" class="mb8">
@@ -122,20 +100,14 @@
       <el-table-column label="审批状态" align="center" prop="statusCn" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-document" @click="showDetail(scope.row, 'detail')">详情</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="discard(scope.row)"
-            v-if="
-              scope.row.intervieweeFlag == true &&
-              scope.row.status !== '00' &&
-              scope.row.status !== '05' &&  
-              scope.row.status !== '06' 
-            "
-            >作废</el-button
-          >
+          <el-button size="mini" type="text" icon="el-icon-document"
+            @click="showDetail(scope.row, 'detail')">详情</el-button>
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="discard(scope.row)" v-if="
+            scope.row.intervieweeFlag == true &&
+            scope.row.status !== '00' &&
+            scope.row.status !== '05' &&
+            scope.row.status !== '06'
+          ">作废</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -468,9 +440,9 @@ export default {
         ...this.queryParams
       }, `apply_${new Date().getTime()}.xlsx`)
     },
-      /** 作废 */
-    discard(row){
-      this.$modal.confirm('是否确认作废访客申请编号为"' + row.applyCode + '"的预约单？','提示',{
+    /** 作废 */
+    discard(row) {
+      this.$modal.confirm('是否确认作废访客申请编号为"' + row.applyCode + '"的预约单？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'

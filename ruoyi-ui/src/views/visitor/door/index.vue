@@ -1,49 +1,38 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="88px">
-      <el-row :gutter="20">
-        <el-col :span="6" :offset="0">
-          <el-form-item label="申请单编号" prop="applyCode">
-            <el-input v-model="queryParams.applyCode" placeholder="请输入申请单编号" clearable
-              @keyup.enter.native="handleQuery" />
-          </el-form-item>
-        </el-col>
-   
-      <el-col :span="6" :offset="0">
-        <el-form-item label="来访人姓名" prop="visitorName">
-          <el-input v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
-            @keyup.enter.native="handleQuery" />
-        </el-form-item>
-      </el-col>
 
-      <el-col :span="6" :offset="0">
-        <el-form-item label="来访人企业" prop="company">
-          <el-input v-model="queryParams.company" placeholder="请输入来访人企业" clearable @keyup.enter.native="handleQuery" />
-        </el-form-item>
-      </el-col>
+      <el-form-item label="申请单编号" prop="applyCode">
+        <el-input style="width: 240px" v-model="queryParams.applyCode" placeholder="请输入申请单编号" clearable @keyup.enter.native="handleQuery" />
+      </el-form-item>
 
-      <el-col :span="6" :offset="0">
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-        </el-col>
-      </el-row>
+      <el-form-item label="来访人姓名" prop="visitorName">
+        <el-input style="width: 240px" v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
+          @keyup.enter.native="handleQuery" />
+      </el-form-item>
 
-      <el-row :gutter="20">
-        <el-col :span="6" :offset="0">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
-              placeholder="请选择开始时间">
-            </el-date-picker>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6" :offset="0">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
-              placeholder="请选择结束时间">
-            </el-date-picker>
-          </el-form-item>
-        </el-col>
-      </el-row>
+      <el-form-item label="来访人企业" prop="company">
+        <el-input style="width: 240px" v-model="queryParams.company" placeholder="请输入来访人企业" clearable @keyup.enter.native="handleQuery" />
+      </el-form-item>
+
+
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
+          placeholder="请选择开始时间">
+        </el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
+          placeholder="请选择结束时间">
+        </el-date-picker>
+      </el-form-item>
+      
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+
     </el-form>
 
     <el-row :gutter="10" class="mb8">
