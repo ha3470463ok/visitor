@@ -89,11 +89,7 @@
       <el-table-column label="来访人姓名" align="center" prop="visitorName" />
       <el-table-column label="手机号码" align="center" prop="mobile" />
       <el-table-column label="来访人企业" align="center" prop="company" />
-      <el-table-column label="预约时间" align="center" prop="appointmentTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.appointmentTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="预约时间" align="center" prop="appointmentTime" width="180" />
       <el-table-column label="来访人数" align="center" prop="visitorNumber" />
       <el-table-column label="来访事由" align="center" prop="reason" />
       <el-table-column label="被访人姓名" align="center" prop="intervieweeName" />
