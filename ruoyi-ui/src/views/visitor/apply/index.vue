@@ -90,6 +90,7 @@
       <el-table-column label="来访人数" align="center" prop="visitorNumber" />
       <el-table-column label="来访事由" align="center" prop="reason" />
       <el-table-column label="被访人姓名" align="center" prop="intervieweeName" />
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
       <el-table-column label="审批状态" align="center" prop="statusCn" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
