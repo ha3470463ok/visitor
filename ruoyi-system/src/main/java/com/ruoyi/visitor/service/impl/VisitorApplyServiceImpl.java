@@ -290,14 +290,13 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                 //推送公众号消息
                 redisHelper.hPut("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
             } else {
-                //同意流转给主管
-                visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
                 //向主管发送消息提示
-//                List<SysUser> sysUserPostList = sysUserPostMapper.selectListByPost("manager");
                 SysUser sysUser = sysUserMapper.selectUserById(userId);
-                SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
-//                if(CollectionUtils.isNotEmpty(sysUserPostList)){
+                if (ObjectUtils.isNotEmpty(visitorApplyDb.getManagerId())){
+                    SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
                     if(ObjectUtils.isNotEmpty(managerUser)){
+                        //同意流转给主管
+                        visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
                         WechatSend wechatSend = new WechatSend();
                         if(StringUtils.isNotEmpty(managerUser.getOpenId())){
                             wechatSend.setOpenId(managerUser.getOpenId());
@@ -312,8 +311,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
                             wechatSend.setMessage(JSONObject.toJSONString(map));
                             wechatService.sendMsg(wechatSend);
                         }
+                    }else{
+                        visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
                     }
-//                }
+                }else{
+                    visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
             visitorApplyReview.setApplyId(cmd.getApplyId());
