@@ -30,4 +30,6 @@ public class LoginBody
      */
     private String uuid;
 
+    private String wechatCode;
+
 }

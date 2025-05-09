@@ -2,6 +2,12 @@ package com.ruoyi.web.controller.system;
 
 import java.util.List;
 import java.util.Set;
+
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.service.wechat.IWechatService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,12 +25,15 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.service.ISysMenuService;
 
+import javax.annotation.Resource;
+
 /**
  * 登录验证
  * 
  * @author ruoyi
  */
 @RestController
+@Slf4j
 public class SysLoginController
 {
     @Autowired
@@ -38,6 +47,12 @@ public class SysLoginController
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private IWechatService iWechatService;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     /**
      * 登录方法
@@ -53,6 +68,16 @@ public class SysLoginController
         String token = loginService.login(loginBody.getUsername(), loginBody.getPassword(), loginBody.getCode(),
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
+        if(StringUtils.isNotEmpty(loginBody.getWechatCode())){
+            try{
+                JSONObject sessionKeyOpenId = iWechatService.getSessionKeyOrOpenId(loginBody.getWechatCode());
+                String openId = sessionKeyOpenId.getString("openid");
+                SysUser sysUser = sysUserMapper.selectUserByUserName(loginBody.getUsername());
+                sysUser.setOpenId(openId);
+            }catch (Exception e){
+                log.error("获取openId失败！");
+            }
+        }
         return ajax;
     }
 
