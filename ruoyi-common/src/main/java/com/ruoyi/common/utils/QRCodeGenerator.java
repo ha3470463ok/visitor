@@ -13,14 +13,14 @@ import java.util.Map;
 
 public class QRCodeGenerator {
 
-//    public static void main(String[] args) {
-//        String content = "https://example.com"; // 二维码内容
-//        String outputPath = "C:\\qrcode.png";    // 输出路径（需管理员权限写入C盘）
-//        int width = 300;  // 二维码宽度
-//        int height = 300; // 二维码高度
-//
-//        generateQRCode(content, outputPath, width, height);
-//    }
+    public static void main(String[] args) {
+        String content = "http://nx8tt0562454.vicp.fun/#/pages/visitor/door/doorDetail?applyId=45"; // 二维码内容
+        String outputPath = "C:\\qrcode.png";    // 输出路径（需管理员权限写入C盘）
+        int width = 300;  // 二维码宽度
+        int height = 300; // 二维码高度
+
+        generateQRCode(content, outputPath, width, height);
+    }
 
     public static void generateQRCode(String content, String outputPath, int width, int height) {
         try {
