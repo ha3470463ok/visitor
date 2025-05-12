@@ -100,7 +100,11 @@ public class VisitorApplyController extends BaseController
     @Anonymous
     public AjaxResult add(@RequestBody @Validated  VisitorApplyAddCmd cmd)
     {
-        return toAjax(visitorApplyService.insertVisitorApply(cmd));
+        try{
+            return toAjax(visitorApplyService.insertVisitorApply(cmd));
+        }catch (Exception e){
+            return AjaxResult.error(e.getMessage()+"，请重新发起申请");
+        }
     }
 
     /**
