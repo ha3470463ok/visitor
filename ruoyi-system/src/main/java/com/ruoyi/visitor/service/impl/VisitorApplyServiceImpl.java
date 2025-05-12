@@ -34,6 +34,7 @@ import com.ruoyi.visitor.mapper.VisitorApplyRecordMapper;
 import com.ruoyi.visitor.mapper.VisitorApplyReviewMapper;
 import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,6 +56,7 @@ import java.util.concurrent.TimeUnit;
  * @date 2025-04-16
  */
 @Service
+@Slf4j
 public class VisitorApplyServiceImpl implements IVisitorApplyService {
 
     @Resource
@@ -220,9 +222,12 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
             try{
                 JSONObject sessionKeyOpenId = iWechatService.getSessionKeyOrOpenId(cmd.getWechatCode());
                 String openId = sessionKeyOpenId.getString("openid");
+                if(StringUtils.isEmpty(openId)){
+                    throw new RuntimeException("授权超时");
+                }
                 visitorApply.setOpenId(openId);
             }catch (Exception e){
-                throw new RuntimeException("获取openId失败！");
+                throw new RuntimeException(e.getMessage());
             }
         }
         return visitorApplyMapper.insert(visitorApply);
