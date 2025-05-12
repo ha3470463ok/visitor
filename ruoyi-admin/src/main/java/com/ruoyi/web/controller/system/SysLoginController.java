@@ -72,7 +72,7 @@ public class SysLoginController
                 JSONObject sessionKeyOpenId = iWechatService.getSessionKeyOrOpenId(loginBody.getWechatCode());
                 String openId = sessionKeyOpenId.getString("openid");
                 if(StringUtils.isEmpty(openId)){
-                    return AjaxResult.error("授权超时，请重新登录");
+                    return AjaxResult.error(501,"授权超时，请重新登录");
                 }
                 SysUser sysUser = sysUserMapper.selectUserByUserName(loginBody.getUsername());
                 sysUser.setOpenId(openId);
