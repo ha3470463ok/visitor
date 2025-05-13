@@ -79,7 +79,7 @@ public class SysLoginController
                 sysUserMapper.updateUser(sysUser);
             }catch (Exception e){
                 log.error("登录获取openId失败！");
-                return AjaxResult.error("登录获取openId失败");
+                return AjaxResult.error(501,"登录获取openId失败");
             }
         }
         return ajax;
