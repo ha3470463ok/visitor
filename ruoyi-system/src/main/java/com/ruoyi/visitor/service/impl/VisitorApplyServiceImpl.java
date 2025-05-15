@@ -7,6 +7,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ruoyi.common.config.AppletProperties;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.entity.SysDept;
@@ -57,7 +58,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 @Slf4j
-public class VisitorApplyServiceImpl implements IVisitorApplyService {
+public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,VisitorApply> implements IVisitorApplyService {
 
     @Resource
     private VisitorApplyMapper visitorApplyMapper;
@@ -411,10 +412,13 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         visitorApplyRecord.setDoormanUserId(String.valueOf(userId));
         visitorApplyRecord.setCreateTime(new Date());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
+            // 校验当前时间是否在预约时间之后
+            if(visitorApplyDb.getAppointmentTime().before(new Date())){
+                throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
+            }
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
             // 0-进 1-出
             visitorApplyRecord.setType("0");
-
         } else if (VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
             visitorApplyRecord.setType("1");
@@ -525,6 +529,28 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
     }
 
     @Override
+    public Map<String, Object> tjWeeklyNumUndo() {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .eq(VisitorApply::getStatus,VisitorStatusEnum.自动关闭.getCode())
+                        .gt(VisitorApply::getCreateTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getCreateTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= 7; i++) {
+            Date startTime = DateUtil.offsetDay(DateUtil.beginOfDay(new Date()),i - 7);
+            Date endTime = DateUtil.offsetDay(DateUtil.endOfDay(new Date()),i - 7);
+            long num = monthList.stream().filter(f -> f.getCreateTime().after(startTime) && f.getCreateTime().before(endTime)).count();
+            dateList.add(DateUtil.format(DateUtil.offset(new Date(),DateField.DAY_OF_MONTH,i-7),"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
+    @Override
     public Map<String, Object> tjNumPeerTodo() {
         Map<String,Object> map = new HashMap<>();
         List<VisitorApply> visitorApplyList = visitorApplyMapper.selectList(new LambdaQueryWrapper<VisitorApply>());
@@ -571,6 +597,23 @@ public class VisitorApplyServiceImpl implements IVisitorApplyService {
         }
         visitorApplyDb.setStatus(VisitorStatusEnum.已废弃.getCode());
         return visitorApplyMapper.updateById(visitorApplyDb);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void timeoutHandling() {
+        Date lastDay = DateUtil.endOfDay(new Date());
+        List<VisitorApply> list = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .eq(VisitorApply::getStatus,VisitorStatusEnum.已放行.getCode())
+                        .le(VisitorApply::getCreateTime,lastDay));
+        if(CollectionUtils.isEmpty(list)){
+            return;
+        }
+        list.forEach(e->{
+            e.setStatus(VisitorStatusEnum.自动关闭.getCode());
+        });
+        this.saveOrUpdateBatch(list);
     }
 
 }

@@ -7,6 +7,7 @@ import com.ruoyi.visitor.service.IVisitorApplyService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import sun.plugin.viewer.context.AxBridgeAppletContext;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -36,6 +37,13 @@ public class DashboardController extends BaseController {
     @GetMapping("/tjWeeklyNumDone")
     public AjaxResult tjWeeklyNumDone(){
         Map<String,Object> map = visitorApplyService.tjWeeklyNumDone();
+        return AjaxResult.success(map);
+    }
+
+    @Log(title = "统计近一周预约的每天未完结数量")
+    @GetMapping("/tjWeeklyNumUndo")
+    public AjaxResult tjWeeklyNumUndo(){
+        Map<String,Object> map = visitorApplyService.tjWeeklyNumUndo();
         return AjaxResult.success(map);
     }
 

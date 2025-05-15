@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
 import com.ruoyi.visitor.cmd.VisitorApplySubmit;
@@ -17,7 +18,7 @@ import com.ruoyi.visitor.vo.VisitorApplyVo;
  * @author shj
  * @date 2025-04-16
  */
-public interface IVisitorApplyService 
+public interface IVisitorApplyService extends IService<VisitorApply>
 {
     /**
      * 查询访客申请
@@ -115,6 +116,12 @@ public interface IVisitorApplyService
     Map<String, Object> tjWeeklyNumDone();
 
     /**
+     * 统计近一周未完结的预约单
+     * @return
+     */
+    Map<String, Object> tjWeeklyNumUndo();
+
+    /**
      * 统计每个节点数量
      * @return
      */
@@ -133,4 +140,10 @@ public interface IVisitorApplyService
      * @return
      */
     int discard(VisitorApplySubmit cmd);
+
+    /**
+     * 超时处理访客预约单
+     */
+    void timeoutHandling();
+
 }

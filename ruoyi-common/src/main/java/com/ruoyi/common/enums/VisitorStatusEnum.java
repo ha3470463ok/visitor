@@ -17,7 +17,8 @@ public enum VisitorStatusEnum
     已审核("03", "已审核"),
     已放行("04", "已放行"),
     已完结("05", "已完结"),
-    已废弃("06", "已废弃");
+    已废弃("06", "已废弃"),
+    自动关闭("07", "自动关闭");
 
     private final String code;
     private final String desc;
