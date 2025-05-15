@@ -103,7 +103,8 @@
             scope.row.intervieweeFlag == true &&
             scope.row.status !== '00' &&
             scope.row.status !== '05' &&
-            scope.row.status !== '06'
+            scope.row.status !== '06' &&
+            scope.row.status !== '07'
           ">作废</el-button>
         </template>
       </el-table-column>
