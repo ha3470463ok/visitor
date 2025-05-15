@@ -417,6 +417,8 @@ export default {
         this.scanOpen = false;
         this.$modal.msgSuccess("操作成功");
         this.getList();
+      }).catch(() => {
+        this.scanOpen = false;
       })
     }
   }

@@ -413,7 +413,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApplyRecord.setCreateTime(new Date());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             // 校验当前时间是否在预约时间之后
-            if(visitorApplyDb.getAppointmentTime().before(new Date())){
+            if(visitorApplyDb.getAppointmentTime().after(new Date())){
                 throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
             }
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
