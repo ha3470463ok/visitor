@@ -25,7 +25,6 @@ public class VisitorApplyRecordController extends BaseController {
         startPage();
         List<VisitorApplyRecord> list = visitorApplyRecordService.list(visitorApplyRecord);
         return getDataTable(list);
-
     }
 
 }

@@ -26,7 +26,7 @@ public class VisitorApplyReviewController extends BaseController {
     public TableDataInfo list(@Validated VisitorApplyReviewQueryCmd cmd){
         startPage();
         List<VisitorApplyReview> list = visitorApplyReviewService.selectVisitorApplyReviewList(cmd);
-        return getDataTable(list,list);
+        return getDataTable(list);
     }
 
 
