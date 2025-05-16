@@ -14,4 +14,9 @@ public class VisitorApplySubmit implements Serializable {
     @NotNull(message = "申请单主键不得为空")
     private Long applyId;
 
+    /**
+     * 图片url
+     */
+    private String url;
+
 }

@@ -146,4 +146,10 @@ public interface IVisitorApplyService extends IService<VisitorApply>
      */
     void timeoutHandling();
 
+    /**
+     * 手机端扫描上传进出场照片
+     * @param cmd
+     * @return
+     */
+    int scanQrForAllowH5(VisitorApplySubmit cmd);
 }
