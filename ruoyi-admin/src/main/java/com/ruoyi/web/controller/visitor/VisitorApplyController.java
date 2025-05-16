@@ -160,7 +160,11 @@ public class VisitorApplyController extends BaseController
     @GetMapping("/scanQrForAllow/{applyId}")
     @Anonymous
     public AjaxResult scanQrForAllow(@PathVariable("applyId") Long applyId){
-        return toAjax(visitorApplyService.scanQrForAllow(applyId));
+        try{
+            return toAjax(visitorApplyService.scanQrForAllow(applyId));
+        }catch (Exception e){
+            return AjaxResult.error(e.getMessage());
+        }
     }
 
     /**
@@ -169,7 +173,11 @@ public class VisitorApplyController extends BaseController
     @Log(title = "扫描二维码允许同行或完结")
     @PostMapping("/scanQrForAllowH5")
     public AjaxResult scanQrForAllowH5(@RequestBody VisitorApplySubmit cmd){
-        return toAjax(visitorApplyService.scanQrForAllowH5(cmd));
+        try{
+            return toAjax(visitorApplyService.scanQrForAllowH5(cmd));
+        }catch (Exception e){
+            return AjaxResult.error(e.getMessage());
+        }
     }
 
     /**
