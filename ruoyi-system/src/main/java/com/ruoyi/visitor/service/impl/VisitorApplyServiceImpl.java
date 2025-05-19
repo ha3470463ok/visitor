@@ -139,6 +139,12 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             userId = 0L;
             adminFlag = Boolean.FALSE;
         }
+        if(ObjectUtils.isNotEmpty(cmd.getStartTime())){
+            cmd.setStartTime(DateUtil.beginOfDay(cmd.getStartTime()));
+        }
+        if(ObjectUtils.isNotEmpty(cmd.getEndTime())){
+            cmd.setEndTime(DateUtil.endOfDay(cmd.getEndTime()));
+        }
         List<VisitorApply> list = visitorApplyMapper.selectApplyListByMine(adminFlag,userId,cmd);
         if (CollectionUtils.isEmpty(list)) {
             return Lists.newArrayList();
