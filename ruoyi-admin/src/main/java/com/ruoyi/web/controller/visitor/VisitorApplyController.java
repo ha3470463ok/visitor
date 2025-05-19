@@ -158,7 +158,6 @@ public class VisitorApplyController extends BaseController
      */
     @Log(title = "扫描二维码允许同行或完结")
     @GetMapping("/scanQrForAllow/{applyId}")
-    @Anonymous
     public AjaxResult scanQrForAllow(@PathVariable("applyId") Long applyId){
         try{
             return toAjax(visitorApplyService.scanQrForAllow(applyId));
