@@ -193,7 +193,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         entityIdCounter.expire(1, TimeUnit.DAYS);
         Long counter = entityIdCounter.incrementAndGet();
         String appolyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
-        visitorApply.setApplyCode(appolyCode);
+        visitorApply.setApplyCode("FK-"+appolyCode);
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
