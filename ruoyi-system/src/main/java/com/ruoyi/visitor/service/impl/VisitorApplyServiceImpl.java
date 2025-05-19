@@ -192,8 +192,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
         entityIdCounter.expire(1, TimeUnit.DAYS);
         Long counter = entityIdCounter.incrementAndGet();
-        String appolyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
-        visitorApply.setApplyCode("FK-"+appolyCode);
+        String applyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
+        visitorApply.setApplyCode("FK-"+applyCode);
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
