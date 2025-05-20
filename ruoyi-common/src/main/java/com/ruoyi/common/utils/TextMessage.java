@@ -13,15 +13,15 @@ import lombok.Data;
 @Data
 public class TextMessage {
 
-    private String toUserName;
+    private String ToUserName;
 
-    private String fromUserName;
+    private String FromUserName;
 
-    private Long createTime;
+    private Long CreateTime;
 
-    private String msgType;
+    private String MsgType;
 
-    private Integer funcFlag;
+    private Integer FuncFlag;
 
     /**
      * 回复的消息内容
