@@ -625,7 +625,12 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int scanQrForAllowH5(VisitorApplySubmit cmd) {
-        Long userId = SecurityUtils.getUserId();
+        Long userId;
+        try{
+            userId = SecurityUtils.getUserId();
+        }catch (Exception e){
+            throw new RuntimeException("获取不到用户信息，请重新登录");
+        }
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
