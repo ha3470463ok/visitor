@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
  * 
  * @author ruoyi
  */
-public interface SysUserMapper extends BaseMapper<SysUser>
+public interface SysUserMapper
 {
     /**
      * 根据条件分页查询用户列表
@@ -134,4 +134,10 @@ public interface SysUserMapper extends BaseMapper<SysUser>
      * @return
      */
     List<SysUser> selectUserListByPost(@Param("cmd") SysUser sysUser,@Param("interviewee") String interviewee);
+
+    /**
+     * 重置用户的openId
+     * @param userId
+     */
+    void resetUserOpenId(Long userId);
 }

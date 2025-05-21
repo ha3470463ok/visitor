@@ -110,26 +110,29 @@ public class IWechatServiceImpl implements IWechatService {
         if(phoneNumber.length() != 11){
             throw new RuntimeException("手机长度不符合要求");
         }
-        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhonenumber,phoneNumber));
+        SysUser sysUser = new SysUser();
+        sysUser.setPhonenumber(phoneNumber);
+        List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
         if(CollectionUtils.isEmpty(sysUserList)){
             throw new RuntimeException("根据手机号码查询不到用户信息，请联系管理员");
         }
         for(SysUser obj:sysUserList){
             obj.setOpenId(openId);
-            sysUserMapper.updateById(obj);
+            sysUserMapper.updateUser(obj);
         }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteSysUserByOpenId(String openId) {
-        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().eq(SysUser::getOpenId,openId));
+        SysUser sysUser = new SysUser();
+        sysUser.setOpenId(openId);
+        List<SysUser> sysUserList = sysUserMapper.selectUserList(sysUser);
         if(CollectionUtils.isEmpty(sysUserList)){
             return;
         }
         for(SysUser obj:sysUserList){
-            obj.setOpenId(null);
-            sysUserMapper.updateById(obj);
+            sysUserMapper.resetUserOpenId(obj.getUserId());
         }
     }
 
