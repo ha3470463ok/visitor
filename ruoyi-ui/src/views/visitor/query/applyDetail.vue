@@ -28,7 +28,7 @@
             <el-input v-model="form.intervieweeDeptName" placeholder="请输入被访人部门" readonly />
           </el-form-item>
           <el-form-item label="预约时间" prop="appointmentTime">
-            <el-date-picker clearable v-model="form.appointmentTime" type="date" value-format="yyyy-MM-dd HH:mm:ss"
+            <el-date-picker clearable v-model="form.appointmentTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
               placeholder="请选择预约时间" readonly>
             </el-date-picker>
           </el-form-item>
