@@ -4,23 +4,32 @@ import cn.hutool.core.convert.Convert;
 import com.alibaba.fastjson.TypeReference;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.client.OfficialAccountsClient;
 import com.ruoyi.common.config.AppletProperties;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.RedisKey;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.WeChatTemplateMsg;
 import com.ruoyi.common.core.domain.model.WechatSend;
 import com.ruoyi.common.utils.http.HttpClientUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.system.service.wechat.IWechatService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.system.ApplicationHome;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -40,6 +49,9 @@ public class IWechatServiceImpl implements IWechatService {
 
     @Autowired
     private OfficialAccountsClient officialAccountsClient;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     @Override
     public Boolean sendMsg(WechatSend cmd) {
@@ -88,6 +100,37 @@ public class IWechatServiceImpl implements IWechatService {
         // 发送post请求读取调用微信接口获取openid用户唯一标识
         String result = HttpClientUtils.doPost(REQUEST_URL, requestUrlParam);
         return JSON.parseObject(result);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void bindOpenId(String openId, String content) {
+        // 校验手机号
+        String phoneNumber = content.substring(6);
+        if(phoneNumber.length() != 11){
+            throw new RuntimeException("手机长度不符合要求");
+        }
+        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhonenumber,phoneNumber));
+        if(CollectionUtils.isEmpty(sysUserList)){
+            throw new RuntimeException("根据手机号码查询不到用户信息，请联系管理员");
+        }
+        for(SysUser obj:sysUserList){
+            obj.setOpenId(openId);
+            sysUserMapper.updateById(obj);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSysUserByOpenId(String openId) {
+        List<SysUser> sysUserList = sysUserMapper.selectList(new LambdaQueryWrapper<SysUser>().eq(SysUser::getOpenId,openId));
+        if(CollectionUtils.isEmpty(sysUserList)){
+            return;
+        }
+        for(SysUser obj:sysUserList){
+            obj.setOpenId(null);
+            sysUserMapper.updateById(obj);
+        }
     }
 
     private String getAccessToken() {

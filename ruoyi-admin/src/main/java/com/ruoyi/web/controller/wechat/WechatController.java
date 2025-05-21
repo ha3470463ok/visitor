@@ -66,7 +66,7 @@ public class WechatController extends BaseController {
                     //TODO  删除对应的openId
                     String openId = wxServiceMsgDto.getFromUserName();
                     if (!StringUtils.isEmpty(openId)) {
-                        //iWechatService.deleteSysUserByOpenId(openId);
+                        iWechatService.deleteSysUserByOpenId(openId);
                     }
                 }
 
@@ -85,7 +85,7 @@ public class WechatController extends BaseController {
                 log.info("绑定openId{}{}", openId, content);
                 if (content.startsWith("phone#")) {
                     try {
-                        //iWechatService.bindOpenId(openId, content);
+                        iWechatService.bindOpenId(openId, content);
                         msgDto.setContent(Constants.WECHAT_BIND_SUCCESS_MSG);
                     } catch (Exception e) {
                         log.error("绑定异常！" + e.getMessage());

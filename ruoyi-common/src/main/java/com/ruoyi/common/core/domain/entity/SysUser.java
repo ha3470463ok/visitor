@@ -3,6 +3,9 @@ package com.ruoyi.common.core.domain.entity;
 import java.util.Date;
 import java.util.List;
 import javax.validation.constraints.*;
+
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -90,6 +93,7 @@ public class SysUser extends BaseEntity
     private Long roleId;
 
     /** 微信公众号*/
+    @TableField(value = "open_id",updateStrategy = FieldStrategy.IGNORED)
     private String openId;
 
     public String getOpenId() {

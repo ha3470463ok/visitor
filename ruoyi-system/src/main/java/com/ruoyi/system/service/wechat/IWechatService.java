@@ -20,5 +20,16 @@ public interface IWechatService {
      */
     JSONObject getSessionKeyOrOpenId(String code) throws IOException;
 
+    /**
+     * 通过手机号绑定
+     * @param openId
+     * @param content
+     */
+    void bindOpenId(String openId, String content);
 
+    /**
+     * 取消关注
+     * @param openId
+     */
+    void deleteSysUserByOpenId(String openId);
 }
