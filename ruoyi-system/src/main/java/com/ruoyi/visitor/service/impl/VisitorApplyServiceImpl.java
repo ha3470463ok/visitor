@@ -483,7 +483,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             Date startTime = DateUtil.offset(DateUtil.beginOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
             Date endTime = DateUtil.offset(DateUtil.endOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
             long num = monthList.stream().filter(f -> f.getCreateTime().after(startTime) && f.getCreateTime().before(endTime)).count();
-            dateList.add(String.valueOf(i));
+            dateList.add(DateUtil.format(startTime,"MM-dd"));
             numList.add(num);
         }
         map.put("dateIndex", dateList);
