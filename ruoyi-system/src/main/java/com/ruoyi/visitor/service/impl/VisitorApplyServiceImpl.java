@@ -658,4 +658,26 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
+    @Override
+    public Map<String, Object> tjNumBetweenDate(String startTime,String endTime) {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getCreateTime, startTime)
+                        .lt(VisitorApply::getCreateTime, DateUtil.endOfDay(DateUtil.parse(endTime,"yyyy-MM-dd HH:mm:ss"))));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        Long days = DateUtil.betweenDay(DateUtil.parseDate(startTime),DateUtil.parseDate(endTime),false);
+        for (int i = 0; i <= days; i++) {
+            Date startDate = DateUtil.offsetDay(DateUtil.parse(startTime,"yyyy-MM-dd HH:mm:ss"),i);
+            Date endDate = DateUtil.endOfDay(startDate);
+            long num = monthList.stream().filter(f -> f.getCreateTime().after(startDate) && f.getCreateTime().before(endDate)).count();
+            dateList.add(DateUtil.format(startDate,"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
 }

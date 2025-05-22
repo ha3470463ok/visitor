@@ -152,4 +152,10 @@ public interface IVisitorApplyService extends IService<VisitorApply>
      * @return
      */
     int scanQrForAllowH5(VisitorApplySubmit cmd);
+
+    /**
+     * 统计指定时间内的数量
+     * @return
+     */
+    Map<String, Object> tjNumBetweenDate(String startTime,String endTime);
 }

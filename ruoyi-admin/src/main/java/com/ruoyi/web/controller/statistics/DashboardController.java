@@ -6,6 +6,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.visitor.service.IVisitorApplyService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -22,6 +23,13 @@ public class DashboardController extends BaseController {
     @GetMapping("/tjDailyNum")
     public AjaxResult tjDailyNum(){
         Map<String,Object> map = visitorApplyService.tjDailyNum();
+        return AjaxResult.success(map);
+    }
+
+    @Log(title = "统计指定日期的每天数量")
+    @GetMapping("/tjNumBetweenDate")
+    public AjaxResult tjNumBetweenDate(@RequestParam("startTime") String startTime,@RequestParam("endTime") String endTime){
+        Map<String,Object> map = visitorApplyService.tjNumBetweenDate(startTime,endTime);
         return AjaxResult.success(map);
     }
 

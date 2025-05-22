@@ -23,3 +23,11 @@ export function tjNumPeerTodo() {
 		method: 'get'
 	})
 }
+
+export function tjNumBetweenDate(query) {
+	return request({
+		url: '/dashboard/tjNumBetweenDate',
+		method: 'get',
+    params: query
+	})
+}

@@ -19,16 +19,16 @@
                 @click="countByWeek"
                 >近一周</el-button
               >
-              <!-- <el-date-picker
+              <el-date-picker
                 v-model="timeList"
-                type="datetimerange"
+                type="daterange"
                 range-separator="至"
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
                 style="margin-left: 0.7vw"
                 @change="countBySelf"
               >
-              </el-date-picker> -->
+              </el-date-picker>
             </div>
         </div>
           <month-chart style="height: 100%" :chart-data="lineChartData" />
@@ -65,8 +65,8 @@ import RaddarChart from './dashboard/RaddarChart'
 import PieChart from './dashboard/PieChart'
 import BarChart from './dashboard/BarChart'
 import MonthChart from './dashboard/MonthChart.vue'
-import { tjDailyNum,tjWeeklyNum } from "@/api/statistics/dashboard"
-
+import { tjDailyNum,tjWeeklyNum,tjNumBetweenDate } from "@/api/statistics/dashboard"
+import { getFullTime } from "@/utils/dateTime"
 
 const lineChartData = {
   newVisitis: {
@@ -100,7 +100,7 @@ export default {
   data() {
     return {
       lineChartData: lineChartData.newVisitis,
-      
+      timeList: [],
     }
   },
   mounted() {
@@ -128,11 +128,22 @@ export default {
     },
     countByWeek(){
       tjWeeklyNum().then((res) => {
-        console.log(res.data)
         this.lineChartData.dateIndex = res.data.categories;
         this.lineChartData.actualData = res.data.dataList;
       });
-    }
+    },
+     /******************** 柱状图 ********************/
+    //柱状图根据自定义查询
+    countBySelf() {
+      const end = this.timeList[1];
+      const start = this.timeList[0];
+      let startTime = getFullTime(start);
+      let endTime = getFullTime(end);
+      tjNumBetweenDate({startTime,endTime}).then((res) => {
+        this.lineChartData.dateIndex = res.data.categories;
+        this.lineChartData.actualData = res.data.dataList;
+      });
+    },
   }
 }
 </script>
