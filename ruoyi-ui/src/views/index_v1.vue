@@ -19,13 +19,19 @@
                 @click="countByWeek"
                 >近一周</el-button
               >
+              <el-button
+                style="padding: 10px 1px; width: 4vw; margin: 1"
+                @click="customize"
+                >自定义</el-button
+              >
               <el-date-picker
+                v-if="this.customizeFlag"
                 v-model="timeList"
                 type="daterange"
                 range-separator="至"
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
-                style="margin-left: 0.7vw"
+                style="margin-left: 0.7vw; display: none;"
                 @change="countBySelf"
               >
               </el-date-picker>
@@ -101,12 +107,16 @@ export default {
     return {
       lineChartData: lineChartData.newVisitis,
       timeList: [],
+      customizeFlag: false
     }
   },
   mounted() {
     this.startVisitorTask();
   },
   methods: {
+    customize(){
+      this.customizeFlag = !this.customizeFlag;
+    },
     handleSetLineChartData(type) {
       this.lineChartData = lineChartData[type]
     },
@@ -125,11 +135,13 @@ export default {
     //点击本月，本周切换
     countByMonth(){
       this.VisitorTodoCount();
+      this.customizeFlag = false;
     },
     countByWeek(){
       tjWeeklyNum().then((res) => {
         this.lineChartData.dateIndex = res.data.categories;
         this.lineChartData.actualData = res.data.dataList;
+        this.customizeFlag = false;
       });
     },
      /******************** 柱状图 ********************/
