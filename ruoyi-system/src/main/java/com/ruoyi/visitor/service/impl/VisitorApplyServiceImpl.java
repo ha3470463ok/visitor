@@ -389,10 +389,10 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             wechatSend.setUrl(prefixUrl + StringUtils.format("{}", DateUtils.datePath()) + File.separator + visitorApplyDb.getApplyCode() + ".png");
             Map<String, WeChatTemplateMsg> map = new HashMap<>();
             map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
-            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"), null));
             StringBuffer stringBuffer = new StringBuffer();
             stringBuffer.append(visitorApplyDb.getVisitorName());
-            stringBuffer.append("你提交的申请已审批通过");
+            stringBuffer.append("你提交的申请已审批通过,点击详情展示二维码");
             WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
             map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
             wechatSend.setMessage(JSONObject.toJSONString(map));
