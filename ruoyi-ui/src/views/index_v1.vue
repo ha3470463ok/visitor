@@ -9,9 +9,9 @@
             <div style="font-weight: bold">访客申请月度统计</div>
             <div style="position: absolute; right: 0px; display: flex; align-items: center;">
               <div style="display: flex; margin-right: 0.7vw;">
-                <el-button style="padding: 10px 1px; width: 4vw" autofocus @click="countByMonth">一个月</el-button>
-                <el-button style="padding: 10px 1px; width: 4vw; margin: 1" @click="countByWeek">近一周</el-button>
-                <el-button style="padding: 10px 1px; width: 4vw; margin: 1" @click="customize">自定义</el-button>
+                <el-button style="padding: 10px 1px; width: 3vw" autofocus @click="countByMonth">本月</el-button>
+                <el-button style="padding: 10px 1px; width: 3vw; margin: 1" @click="countByWeek">近一周</el-button>
+                <el-button style="padding: 10px 1px; width: 3vw; margin: 1" @click="customize">自定义</el-button>
               </div>
               <div style="width: 350px; overflow: hidden;">
                 <el-date-picker v-if="customizeFlag" v-model="timeList" type="daterange" range-separator="至"
