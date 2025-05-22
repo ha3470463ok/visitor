@@ -1,42 +1,24 @@
 <template>
   <div class="dashboard-editor-container">
 
-    <panel-group/>
+    <panel-group />
     <el-row :gutter="20">
       <el-col :span="24">
         <div class="chart-wrapper" style="height: 24.5vw">
-        <div style="display: flex; width: 100%; position: relative">
-          <div style="font-weight: bold">访客申请月度统计</div>
-          <div style="position: absolute; right: 50px">
-              <el-button
-                style="padding: 10px 1px; width: 4vw"
-                autofocus
-                @click="countByMonth"
-                >一个月</el-button
-              >
-              <el-button
-                style="padding: 10px 1px; width: 4vw; margin: 1"
-                @click="countByWeek"
-                >近一周</el-button
-              >
-              <el-button
-                style="padding: 10px 1px; width: 4vw; margin: 1"
-                @click="customize"
-                >自定义</el-button
-              >
-              <el-date-picker
-                v-if="this.customizeFlag"
-                v-model="timeList"
-                type="daterange"
-                range-separator="至"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                style="margin-left: 0.7vw; display: none;"
-                @change="countBySelf"
-              >
-              </el-date-picker>
+          <div style="display: flex; width: 100%; position: relative">
+            <div style="font-weight: bold">访客申请月度统计</div>
+            <div style="position: absolute; right: 0px; display: flex; align-items: center;">
+              <div style="display: flex; margin-right: 0.7vw;">
+                <el-button style="padding: 10px 1px; width: 4vw" autofocus @click="countByMonth">一个月</el-button>
+                <el-button style="padding: 10px 1px; width: 4vw; margin: 1" @click="countByWeek">近一周</el-button>
+                <el-button style="padding: 10px 1px; width: 4vw; margin: 1" @click="customize">自定义</el-button>
+              </div>
+              <div style="width: 350px; overflow: hidden;">
+                <el-date-picker v-if="customizeFlag" v-model="timeList" type="daterange" range-separator="至"
+                  start-placeholder="开始日期" end-placeholder="结束日期" @change="countBySelf"></el-date-picker>
+              </div>
             </div>
-        </div>
+          </div>
           <month-chart style="height: 100%" :chart-data="lineChartData" />
         </div>
       </el-col>
@@ -60,7 +42,7 @@
       </el-col>
     </el-row> -->
 
-    
+
   </div>
 </template>
 
@@ -71,12 +53,12 @@ import RaddarChart from './dashboard/RaddarChart'
 import PieChart from './dashboard/PieChart'
 import BarChart from './dashboard/BarChart'
 import MonthChart from './dashboard/MonthChart.vue'
-import { tjDailyNum,tjWeeklyNum,tjNumBetweenDate } from "@/api/statistics/dashboard"
+import { tjDailyNum, tjWeeklyNum, tjNumBetweenDate } from "@/api/statistics/dashboard"
 import { getFullTime } from "@/utils/dateTime"
 
 const lineChartData = {
   newVisitis: {
-    dateIndex: ['1','2','3','4','5','6','7','8','9','10'],
+    dateIndex: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
     actualData: [120, 82, 91, 154, 162, 140, 145, 120, 130, 140]
   },
   messages: {
@@ -114,44 +96,44 @@ export default {
     this.startVisitorTask();
   },
   methods: {
-    customize(){
+    customize() {
       this.customizeFlag = !this.customizeFlag;
     },
     handleSetLineChartData(type) {
       this.lineChartData = lineChartData[type]
     },
-    startVisitorTask(){
+    startVisitorTask() {
       this.VisitorTodoCount();
       setInterval(() => {
         this.VisitorTodoCount();
       }, 3600000)
     },
     // 统计本月预约的每天数量
-    VisitorTodoCount(){
+    VisitorTodoCount() {
       tjDailyNum().then((res) => {
         this.lineChartData = res.data;
       });
     },
     //点击本月，本周切换
-    countByMonth(){
+    countByMonth() {
       this.VisitorTodoCount();
       this.customizeFlag = false;
     },
-    countByWeek(){
+    countByWeek() {
       tjWeeklyNum().then((res) => {
         this.lineChartData.dateIndex = res.data.categories;
         this.lineChartData.actualData = res.data.dataList;
         this.customizeFlag = false;
       });
     },
-     /******************** 柱状图 ********************/
+    /******************** 柱状图 ********************/
     //柱状图根据自定义查询
     countBySelf() {
       const end = this.timeList[1];
       const start = this.timeList[0];
       let startTime = getFullTime(start);
       let endTime = getFullTime(end);
-      tjNumBetweenDate({startTime,endTime}).then((res) => {
+      tjNumBetweenDate({ startTime, endTime }).then((res) => {
         this.lineChartData.dateIndex = res.data.categories;
         this.lineChartData.actualData = res.data.dataList;
       });
