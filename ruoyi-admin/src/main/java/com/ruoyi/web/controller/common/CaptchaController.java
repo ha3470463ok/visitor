@@ -45,7 +45,6 @@ public class CaptchaController
      * 生成验证码
      */
     @GetMapping("/captchaImage")
-    @Anonymous
     public AjaxResult getCode(HttpServletResponse response) throws IOException
     {
         AjaxResult ajax = AjaxResult.success();
