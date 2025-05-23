@@ -83,11 +83,20 @@ public class VisitorApplyController extends BaseController
     }
 
     /**
-     * 获取访客申请详细信息
+     * 匿名获取访客申请详细信息
      */
     @Anonymous
     @GetMapping(value = "/{applyId}")
     public AjaxResult getInfo(@PathVariable("applyId") Long applyId)
+    {
+        return success(visitorApplyService.selectVisitorApplyByApplyId(applyId));
+    }
+
+    /**
+     * 获取访客申请详细信息
+     */
+    @GetMapping(value = "/getApply/{applyId}")
+    public AjaxResult getApply(@PathVariable("applyId") Long applyId)
     {
         return success(visitorApplyService.selectVisitorApplyByApplyId(applyId));
     }
