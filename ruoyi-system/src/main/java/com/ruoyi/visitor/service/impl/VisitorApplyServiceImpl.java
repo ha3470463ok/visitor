@@ -16,6 +16,8 @@ import com.ruoyi.common.core.domain.model.WeChatTemplateMsg;
 import com.ruoyi.common.core.domain.model.WechatSend;
 import com.ruoyi.common.enums.SexEnum;
 import com.ruoyi.common.enums.VisitorStatusEnum;
+import com.ruoyi.common.exception.BusinessException;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.*;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
@@ -629,11 +631,11 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         try{
             userId = SecurityUtils.getUserId();
         }catch (Exception e){
-            throw new RuntimeException("获取不到用户信息，请重新登录");
+            throw new ServiceException("获取不到用户信息，请重新登录");
         }
         VisitorApply visitorApplyDb = visitorApplyMapper.selectById(cmd.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
-            throw new RuntimeException("查询不到预约单记录信息");
+            throw new BusinessException("查询不到预约单记录信息");
         }
         VisitorApplyRecord visitorApplyRecord = new VisitorApplyRecord();
         visitorApplyRecord.setApplyId(visitorApplyDb.getApplyId());
@@ -643,7 +645,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             // 校验当前时间是否在预约时间之后
             if(visitorApplyDb.getAppointmentTime().after(new Date())){
-                throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
+                throw new BusinessException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
             }
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
             // 0-进 1-出
@@ -652,7 +654,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
             visitorApplyRecord.setType("1");
         } else{
-            throw new RuntimeException("当前申请单状态异常");
+            throw new BusinessException("当前申请单状态异常");
         }
         visitorApplyRecordMapper.insert(visitorApplyRecord);
         return visitorApplyMapper.updateById(visitorApplyDb);
