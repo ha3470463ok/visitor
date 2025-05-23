@@ -94,6 +94,7 @@ export default {
   },
   mounted() {
     this.startVisitorTask();
+
   },
   methods: {
     customize() {
