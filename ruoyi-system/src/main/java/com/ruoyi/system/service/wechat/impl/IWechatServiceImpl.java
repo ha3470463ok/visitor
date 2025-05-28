@@ -54,13 +54,13 @@ public class IWechatServiceImpl implements IWechatService {
     private SysUserMapper sysUserMapper;
 
     @Override
-    public Boolean sendMsg(WechatSend cmd) {
+    public Boolean sendMsg(WechatSend cmd,String templateId) {
         // 模板参数
         // openId代表一个唯一微信用户，即微信消息的接收人
         String openId = cmd.getOpenId();
         String accessToken = getAccessToken();
         // 公众号的模板id(也有相应的接口可以查询到)
-        String templateId = appletProperties.getTemplateId();
+        //String templateId = appletProperties.getTemplateId();
         String message = cmd.getMessage();
         if (StringUtils.isBlank(message)) {
             log.error("公众号消息体为空");

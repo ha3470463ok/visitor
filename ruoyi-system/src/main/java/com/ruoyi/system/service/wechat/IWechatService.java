@@ -13,7 +13,7 @@ public interface IWechatService {
      * @param cmd
      * @return
      */
-    Boolean sendMsg(WechatSend cmd);
+    Boolean sendMsg(WechatSend cmd,String templateId);
 
     /**
      * 通过code获取公众号openId

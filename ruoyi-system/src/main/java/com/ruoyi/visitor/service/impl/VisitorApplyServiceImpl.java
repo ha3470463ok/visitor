@@ -39,6 +39,7 @@ import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.Lists;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -200,8 +201,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
         entityIdCounter.expire(1, TimeUnit.DAYS);
         Long counter = entityIdCounter.incrementAndGet();
-        String applyCode = DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
-        visitorApply.setApplyCode("FK-"+applyCode);
+        String applyCode = "FK"+ DateUtil.format(new Date(), "yyyyMMdd") + String.format("%04d", counter);
+        visitorApply.setApplyCode(applyCode);
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
@@ -216,15 +217,17 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         if(StringUtils.isNotEmpty(sysUser.getOpenId())){
             wechatSend.setOpenId(sysUser.getOpenId());
             Map<String, WeChatTemplateMsg> map = new HashMap<>();
-            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(cmd.getVisitorName(), null));
-            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
-            StringBuffer stringBuffer = new StringBuffer();
-            stringBuffer.append("来访者"+cmd.getVisitorName());
-            stringBuffer.append("提交了一个预约申请,请尽快处理");
-            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(applyCode, null));
+            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(cmd.getVisitorName(), null));
+            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(cmd.getAppointmentTime(), "yyyy年MM月dd日"), null));
+            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(sysUser == null ? Strings.EMPTY :sysUser.getNickName(), null));
+//            StringBuffer stringBuffer = new StringBuffer();
+//            stringBuffer.append("来访者"+cmd.getVisitorName());
+//            stringBuffer.append("提交了一个预约申请,请尽快处理");
+//            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+//            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
             wechatSend.setMessage(JSONObject.toJSONString(map));
-            wechatService.sendMsg(wechatSend);
+            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
         }
         //获取openId
         if(StringUtils.isNotEmpty(cmd.getWechatCode())){
@@ -305,7 +308,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 redisHelper.hPut("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
             } else {
                 //向主管发送消息提示
-                SysUser sysUser = sysUserMapper.selectUserById(userId);
+                SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
                 if (ObjectUtils.isNotEmpty(visitorApplyDb.getManagerId())){
                     SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
                     if(ObjectUtils.isNotEmpty(managerUser)){
@@ -315,15 +318,19 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         if(StringUtils.isNotEmpty(managerUser.getOpenId())){
                             wechatSend.setOpenId(managerUser.getOpenId());
                             Map<String, WeChatTemplateMsg> map = new HashMap<>();
-                            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(sysUser.getNickName(), null));
-                            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
-                            StringBuffer stringBuffer = new StringBuffer();
-                            stringBuffer.append(sysUser.getNickName());
-                            stringBuffer.append("提交了一个预约审核,请尽快处理");
-                            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-                            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+                            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(visitorApplyDb.getApplyCode(), null));
+                            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+                            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
+                            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
+//                            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(sysUser.getNickName(), null));
+//                            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
+//                            StringBuffer stringBuffer = new StringBuffer();
+//                            stringBuffer.append(sysUser.getNickName());
+//                            stringBuffer.append("提交了一个预约审核,请尽快处理");
+//                            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+//                            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
                             wechatSend.setMessage(JSONObject.toJSONString(map));
-                            wechatService.sendMsg(wechatSend);
+                            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
                         }
                     }else{
                         visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
@@ -387,18 +394,24 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         WechatSend wechatSend = new WechatSend();
         String openId = visitorApplyDb.getOpenId();
         if (StringUtils.isNotEmpty(openId)) {
+            SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
             wechatSend.setOpenId(openId);
             wechatSend.setUrl(prefixUrl + StringUtils.format("{}", DateUtils.datePath()) + File.separator + visitorApplyDb.getApplyCode() + ".png");
             Map<String, WeChatTemplateMsg> map = new HashMap<>();
-            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
-            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"), null));
-            StringBuffer stringBuffer = new StringBuffer();
-            stringBuffer.append(visitorApplyDb.getVisitorName());
-            stringBuffer.append("你提交的申请已审批通过,点击详情出示二维码");
-            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
+            map.put(appletProperties.getCharacter_string13(), new WeChatTemplateMsg(visitorApplyDb.getApplyCode(), null));
+            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+            map.put(appletProperties.getTime5(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
+            map.put(appletProperties.getThing12(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
+            map.put(appletProperties.getThing1(), new WeChatTemplateMsg(VisitorStatusEnum.已审核.getCode(), null));
+//            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+//            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"), null));
+//            StringBuffer stringBuffer = new StringBuffer();
+//            stringBuffer.append(visitorApplyDb.getVisitorName());
+//            stringBuffer.append("你提交的申请已审批通过,点击详情出示二维码");
+//            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
+//            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
             wechatSend.setMessage(JSONObject.toJSONString(map));
-            wechatService.sendMsg(wechatSend);
+            wechatService.sendMsg(wechatSend,appletProperties.getResultTemplateId());
         }
     }
 

@@ -24,13 +24,40 @@ public class AppletProperties {
     @Value("templateId")
     private String templateId;
 
-    @Value("keyword1")
-    private String templateParam1;
+    @Value("character_string9")
+    private String character_string9;
 
-    @Value("keyword2")
-    private String templateParam2;
+    @Value("thing2")
+    private String thing2;
 
-    @Value("keyword3")
-    private String templateParam3;
+    @Value("time1")
+    private String time1;
+
+    @Value("thing5")
+    private String thing5;
+
+//    @Value("keyword1")
+//    private String templateParam1;
+//
+//    @Value("keyword2")
+//    private String templateParam2;
+//
+//    @Value("keyword3")
+//    private String templateParam3;
+
+    @Value("resultTemplateId")
+    private String resultTemplateId;
+
+    @Value("character_string13")
+    private String character_string13;
+
+    @Value("time5")
+    private String time5;
+
+    @Value("thing12")
+    private String thing12;
+
+    @Value("thing1")
+    private String thing1;
 
 }
