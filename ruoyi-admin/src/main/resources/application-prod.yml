@@ -131,12 +131,18 @@ xss:
 # 微信公众号配置
 wx:
   url: https://api.weixin.qq.com
-  appId: wx12b387f138a5f981
-  secret: 1147fc6d4ff19a994dbb52d8b8cd05c2
-  templateId: CZze6cjKSlu867eDOVkDfYBwS-ltVM6kZK5CeghrPv4
-  keyword1:
-  keyword2:
-  keyword3:
+  appId: wxd99b74cfd00b94fa
+  secret: b679c59b83fe047b7e9269e2a8700f91
+  templateId: g0PU7Jc-MrvmqOQ9v-j5rPtwW6QtF9-_xVswRNMS-Qc
+  character_string9:
+  thing2:
+  time1:
+  thing5:
+  resultTemplateId: HXeKirVmBQ8QacxoK3QcRyyqdwnSDFixQzxY_lWU05g
+  character_string13:
+  time5:
+  thing12:
+  thing1:
 
 qr:
   doorDetailUrl: http://nx8tt0562454.vicp.fun/#/pages/visitor/door/doorDetail
