@@ -92,7 +92,8 @@ public class WechatController extends BaseController {
                         msgDto.setContent(String.format(Constants.WECHAT_BIND_FAIL_MSG, "绑定失败，" + e.getMessage()));
                     }
                 }else {
-                    msgDto.setContent(redisCache.getCacheObject(CacheConstants.SYS_CONFIG_KEY + "wechat.bind.reply"));
+                    //msgDto.setContent(redisCache.getCacheObject(CacheConstants.SYS_CONFIG_KEY + "wechat.bind.reply"));
+                    return "success";
                 }
 
 
