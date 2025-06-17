@@ -134,15 +134,15 @@ wx:
   appId: wxd99b74cfd00b94fa
   secret: b679c59b83fe047b7e9269e2a8700f91
   templateId: g0PU7Jc-MrvmqOQ9v-j5rPtwW6QtF9-_xVswRNMS-Qc
-  character_string9:
-  thing2:
-  time1:
-  thing5:
+  character_string9: character_string9
+  thing2: thing2
+  time1: time1
+  thing5: thing5
   resultTemplateId: HXeKirVmBQ8QacxoK3QcRyyqdwnSDFixQzxY_lWU05g
-  character_string13:
-  time5:
-  thing12:
-  thing1:
+  character_string13: character_string13
+  time5: time5
+  thing12: thing12
+  thing1: thing1
 
 qr:
   doorDetailUrl: https://lxkj.qiyingtian.com/#/pages/visitor/door/doorDetail
