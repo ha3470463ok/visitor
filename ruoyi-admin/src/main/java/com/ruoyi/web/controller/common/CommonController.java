@@ -87,7 +87,7 @@ public class CommonController
             ajax.put("fileName", fileName);
             ajax.put("newFileName", FileUtils.getName(fileName));
             ajax.put("originalFilename", file.getOriginalFilename());
-            log.info("上传文件：{}", JSONObject.toJSONString(ajax));
+            //log.info("上传文件：{}", JSONObject.toJSONString(ajax));
             return ajax;
         }
         catch (Exception e)
