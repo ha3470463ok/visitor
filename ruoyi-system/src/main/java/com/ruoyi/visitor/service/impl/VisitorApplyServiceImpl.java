@@ -402,7 +402,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             map.put(appletProperties.getThing2(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
             map.put(appletProperties.getTime5(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
             map.put(appletProperties.getThing12(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
-            map.put(appletProperties.getThing1(), new WeChatTemplateMsg(VisitorStatusEnum.已审核.getCode(), null));
+            map.put(appletProperties.getThing1(), new WeChatTemplateMsg(VisitorStatusEnum.已审核.getInfo(), null));
 //            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
 //            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"), null));
 //            StringBuffer stringBuffer = new StringBuffer();
