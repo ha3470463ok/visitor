@@ -182,7 +182,7 @@ public class VisitorApplyController extends BaseController
      */
     @Log(title = "扫描二维码允许同行或完结")
     @PostMapping("/scanQrForAllowH5")
-    public AjaxResult scanQrForAllowH5(@RequestBody VisitorApplySubmit cmd){
+    public AjaxResult scanQrForAllowH5(@RequestBody @Validated VisitorApplySubmit cmd){
         try{
             return toAjax(visitorApplyService.scanQrForAllowH5(cmd));
         }catch (ServiceException e){

@@ -73,7 +73,6 @@ public class CommonController
      * 通用上传请求（单个）
      */
     @PostMapping("/upload")
-    @Anonymous
     public AjaxResult uploadFile(@RequestParam("file") MultipartFile file) throws Exception
     {
         try
