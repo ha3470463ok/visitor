@@ -147,3 +147,4 @@ wx:
 qr:
   doorDetailUrl: http://nx8tt0562454.vicp.fun/#/pages/visitor/door/doorDetail
   prefixUrl: http://47.117.108.104:18080/profile/qr/
+  imgUrl: http://47.117.108.104:18080

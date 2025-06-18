@@ -3,7 +3,6 @@ package com.ruoyi.visitor.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -27,8 +26,8 @@ public class VisitorApplyRecordServiceImpl implements IVisitorApplyRecordService
     @Resource
     private SysUserMapper sysUserMapper;
 
-    @Value("${qr.prefixUrl}")
-    private String prefixUrl;
+    @Value("${qr.imgUrl}")
+    private String imgUrl;
 
     @Override
     public List<VisitorApplyRecord> list(VisitorApplyRecord visitorApplyRecord) {
@@ -42,7 +41,7 @@ public class VisitorApplyRecordServiceImpl implements IVisitorApplyRecordService
         }
         resultList.forEach(e->{
             if(StringUtil.isNotEmpty(e.getUrl())){
-                e.setUrl(prefixUrl+e.getUrl());
+                e.setUrl(imgUrl+e.getUrl());
             }
             if("0".equals(e.getType())){
                 e.setTypeCn("进");
