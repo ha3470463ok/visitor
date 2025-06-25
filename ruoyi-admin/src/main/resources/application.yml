@@ -141,3 +141,4 @@ wx:
 qr:
   doorDetailUrl: http://localhost:9090/#/pages/visitor/door/doorDetail
   prefixUrl: http://localhost:18080/profile/qr/
+  imgUrl: http://localhost:18080
