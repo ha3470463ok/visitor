@@ -156,7 +156,7 @@ public class VisitorApplyController extends BaseController
     @PreAuthorize("@ss.hasPermi('visitor:apply:submit')")
     @Log(title = "访客预约主管批准")
     @PostMapping("/submit")
-    public AjaxResult submit(@RequestBody @Validated VisitorApplySubmit cmd){
+    public AjaxResult submit(@RequestBody VisitorApplySubmit cmd){
         try{
             return toAjax(visitorApplyService.submit(cmd));
         }catch (Exception e){
