@@ -130,4 +130,9 @@ public class VisitorApplyVo implements Serializable
      */
     private Boolean doormanFlag;
 
+    /**
+     * 二维码地址
+     */
+    private String qrUrl;
+
 }
