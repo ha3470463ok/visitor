@@ -277,4 +277,12 @@ public class SysUserController extends BaseController
     public AjaxResult getUserById(@PathVariable(value = "userId", required = false) Long userId){
         return success(userService.selectUserById(userId));
     }
+
+    /**
+     * 初始化密码为手机号未6位
+     */
+    @GetMapping("/resetPassword")
+    public AjaxResult resetPassword(){
+        return success(userService.resetPassword());
+    }
 }

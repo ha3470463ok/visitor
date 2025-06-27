@@ -547,4 +547,16 @@ public class SysUserServiceImpl implements ISysUserService
         }
         return successMsg.toString();
     }
+
+    @Override
+    public Integer resetPassword() {
+        List<SysUser> sysUserList = userMapper.selectUserList(new SysUser());
+        sysUserList.forEach(e->{
+            if(StringUtils.isNotEmpty(e.getPhonenumber())){
+                e.setPassword(SecurityUtils.encryptPassword(e.getPhonenumber().substring(e.getPhonenumber().length()-6)));
+                userMapper.updateUser(e);
+            }
+        });
+        return sysUserList.size();
+    }
 }
