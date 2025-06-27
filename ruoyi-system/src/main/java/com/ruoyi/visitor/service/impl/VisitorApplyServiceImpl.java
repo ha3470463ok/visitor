@@ -605,7 +605,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             e.setSexCn(SexEnum.getDescByCode(e.getSex()));
             e.setIntervieweeFlag(Boolean.FALSE);
             e.setManagerFlag(Boolean.FALSE);
-            e.setQrUrl(doorDetailUrl+"?applyId="+e.getApplyId());
+            String date = DateUtil.format(e.getCreateTime(),"yyyy/MM/dd");
+            e.setQrUrl(prefixUrl+date+File.separator+e.getApplyCode()+".png");
         });
         return resultList;
     }
