@@ -306,6 +306,9 @@ public class SysDeptServiceImpl implements ISysDeptService
 
     @Override
     public List<TreeSelect> listDeptUserTree(SysDeptTreeCmd cmd) {
+        if(StringUtils.isEmpty(cmd.getNickName())){
+            return Lists.newArrayList();
+        }
         //获取被访人的岗位信息
         List<SysDept> deptList = sysDeptMapper.selectDeptListWithUser(cmd,"interviewee");
         if(CollectionUtils.isEmpty(deptList)){
