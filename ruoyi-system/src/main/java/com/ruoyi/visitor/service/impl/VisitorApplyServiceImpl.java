@@ -142,6 +142,9 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             userId = 0L;
             adminFlag = Boolean.FALSE;
         }
+        if(StringUtils.isEmpty(cmd.getSearchVal())){
+            return Lists.newArrayList();
+        }
         if(ObjectUtils.isNotEmpty(cmd.getStartTime())){
             cmd.setStartTime(DateUtil.beginOfDay(cmd.getStartTime()));
         }

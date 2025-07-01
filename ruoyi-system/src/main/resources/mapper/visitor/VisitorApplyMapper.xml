@@ -25,6 +25,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		   <if test="cmd.endTime !=null">
 			   and create_time &lt; #{cmd.endTime}
 		   </if>
+		   <if test="cmd.searchVal !=null and cmd.searchVal !=''">
+			   and (visitor_name = #{cmd.searchVal} or mobile = #{cmd.searchVal})
+		   </if>
 		   <choose>
 			   <when test='cmd.queryType == "01" and adminFlag'>
 			      and status in ('01','02')

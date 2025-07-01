@@ -13,6 +13,8 @@ public class VisitorQueryCmd implements Serializable {
     /** 申请编号*/
     private String applyCode;
 
+    private String searchVal;
+
     /** 来访人姓名*/
     private String visitorName;
 
