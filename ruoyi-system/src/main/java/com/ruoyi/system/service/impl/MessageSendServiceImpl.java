@@ -53,6 +53,33 @@ public class MessageSendServiceImpl implements MessageSendService {
         }
     }
 
+    @Override
+    @Async("taskExecutor")
+    public void sendNoticeToApply(String templateId, String content, String mobile){
+        try{
+            HttpClient httpClient = HttpClients.createDefault();
+            HttpPost httpPost = new HttpPost("https://api.4321.sh/sms/send");
+            httpPost.addHeader("Content-Type","application/json");
+            Map<String,Object> map = new HashMap<>();
+            map.put("apikey",apikey);
+            map.put("secret",secret);
+            map.put("content",content);
+            map.put("mobile",mobile);
+            map.put("sign_id",signId);
+            map.put("template_id",templateId);
+            String json = JSON.toJSONString(map);
+            log.info("开始推送短信{}", JSONObject.toJSONString(map));
+            httpPost.setEntity(new StringEntity(json,"UTF-8"));
+            log.info("开始调用接口入参{}", JSONObject.toJSONString(httpPost));
+            HttpResponse response = httpClient.execute(httpPost);
+            HttpEntity entity = response.getEntity();
+            String res = EntityUtils.toString(entity);
+            log.info("短信返回响应：{}",res);
+        }catch (Exception e){
+            log.error("短信发送失败"+e.getMessage());
+        }
+    }
+
     //发送手机短信
     private void sendSms(String templateId,String content,List<Long> userIds) throws IOException {
         List<SysUser> sysUserList = sysUserMapper.selectBatchIds(userIds);

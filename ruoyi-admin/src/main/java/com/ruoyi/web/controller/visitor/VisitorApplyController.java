@@ -8,6 +8,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.exception.BusinessException;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
@@ -18,6 +19,7 @@ import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.compress.utils.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -63,7 +65,12 @@ public class VisitorApplyController extends BaseController
     public TableDataInfo applyList(VisitorQueryCmd cmd)
     {
         startPage();
-        List<VisitorApply> list = visitorApplyService.selectVisitorApplyList(cmd);
+        List<VisitorApply> list;
+        if(StringUtils.isEmpty(cmd.getSearchVal())){
+            list = Lists.newArrayList();
+        }else{
+            list = visitorApplyService.selectVisitorApplyList(cmd);
+        }
         List<VisitorApplyVo> resultList = visitorApplyService.getVisitorApplyVosNoAuth(list);
         return getDataTable(list,resultList);
     }

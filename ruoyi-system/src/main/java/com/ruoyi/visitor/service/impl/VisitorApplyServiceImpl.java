@@ -152,9 +152,6 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             userId = 0L;
             adminFlag = Boolean.FALSE;
         }
-        if(StringUtils.isEmpty(cmd.getSearchVal())){
-            return Lists.newArrayList();
-        }
         if(ObjectUtils.isNotEmpty(cmd.getStartTime())){
             cmd.setStartTime(DateUtil.beginOfDay(cmd.getStartTime()));
         }
@@ -347,7 +344,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                         //消息推送
                         //sendQrToVisitor(visitorApplyDb);
-                        messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
+                        messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！",visitorApplyDb.getMobile());
                     }
                 }else{
                     visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
@@ -360,7 +357,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                     QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                     //消息推送
                     //sendQrToVisitor(visitorApplyDb);
-                    messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
+                    messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
                 }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
@@ -479,7 +476,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
         //sendQrToVisitor(visitorApplyDb);
-        messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
+        messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
