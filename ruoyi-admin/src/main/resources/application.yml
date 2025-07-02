@@ -142,3 +142,10 @@ qr:
   doorDetailUrl: http://localhost:9090/#/pages/visitor/door/doorDetail
   prefixUrl: http://localhost:18080/profile/qr/
   imgUrl: http://localhost:18080
+
+sms:
+  apikey: N136747076f
+  secret: 136747cae1dc24c6a
+  signId: 242114
+  resultTemplateId: 279812
+  auditTemplateId: 279811

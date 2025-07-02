@@ -8,10 +8,26 @@ export function tjDailyNum() {
   })
 }
 
+// 统计本月预约访客人数
+export function tjDailyVisitor() {
+  return request({
+    url: '/dashboard/tjDailyVisitor',
+    method: 'get'
+  })
+}
+
 // 统计本周预约的每天数量
 export function tjWeeklyNum() {
   return request({
     url: '/dashboard/tjWeeklyNum',
+    method: 'get'
+  })
+}
+
+// 统计本周预约的访客人数
+export function tjWeeklyVisitor() {
+  return request({
+    url: '/dashboard/tjWeeklyVisitor',
     method: 'get'
   })
 }
@@ -24,9 +40,19 @@ export function tjNumPeerTodo() {
 	})
 }
 
+// 统计指定日期的每天数量
 export function tjNumBetweenDate(query) {
 	return request({
 		url: '/dashboard/tjNumBetweenDate',
+		method: 'get',
+    params: query
+	})
+}
+
+// 统计指定日期的访客数量
+export function tjVisitorsBetweenDate(query) {
+	return request({
+		url: '/dashboard/tjVisitorsBetweenDate',
 		method: 'get',
     params: query
 	})

@@ -26,6 +26,13 @@ public class DashboardController extends BaseController {
         return AjaxResult.success(map);
     }
 
+    @Log(title = "统计本月预约单的人数")
+    @GetMapping("/tjDailyVisitor")
+    public AjaxResult tjDailyVisitor(){
+        Map<String,Object> map = visitorApplyService.tjDailyVisitor();
+        return AjaxResult.success(map);
+    }
+
     @Log(title = "统计指定日期的每天数量")
     @GetMapping("/tjNumBetweenDate")
     public AjaxResult tjNumBetweenDate(@RequestParam("startTime") String startTime,@RequestParam("endTime") String endTime){
@@ -33,10 +40,24 @@ public class DashboardController extends BaseController {
         return AjaxResult.success(map);
     }
 
+    @Log(title = "统计指定日期的访客数量")
+    @GetMapping("/tjVisitorsBetweenDate")
+    public AjaxResult tjVisitorsBetweenDate(@RequestParam("startTime") String startTime,@RequestParam("endTime") String endTime){
+        Map<String,Object> map = visitorApplyService.tjVisitorsBetweenDate(startTime,endTime);
+        return AjaxResult.success(map);
+    }
+
     @Log(title = "统计近一周预约的每天数量")
     @GetMapping("/tjWeeklyNum")
     public AjaxResult tjWeeklyNum(){
         Map<String,Object> map = visitorApplyService.tjWeeklyNum();
+        return AjaxResult.success(map);
+    }
+
+    @Log(title = "统计近一周预约单的人数")
+    @GetMapping("/tjWeeklyVisitor")
+    public AjaxResult tjWeeklyVisitor(){
+        Map<String,Object> map = visitorApplyService.tjWeeklyVisitor();
         return AjaxResult.success(map);
     }
 

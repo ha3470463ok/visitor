@@ -148,3 +148,10 @@ qr:
   doorDetailUrl: http://47.117.108.104:9510/#/pages/visitor/door/doorDetail
   prefixUrl: http://47.117.108.104:18080/profile/qr/
   imgUrl: http://47.117.108.104:18080
+
+sms:
+  apikey: N136747076f
+  secret: 136747cae1dc24c6a
+  signId: 242114
+  resultTemplateId: 279812
+  auditTemplateId: 279811

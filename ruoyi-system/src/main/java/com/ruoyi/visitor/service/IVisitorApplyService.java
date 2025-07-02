@@ -158,4 +158,24 @@ public interface IVisitorApplyService extends IService<VisitorApply>
      * @return
      */
     Map<String, Object> tjNumBetweenDate(String startTime,String endTime);
+
+    /**
+     * 统计日常访客数量
+     * @return
+     */
+    Map<String, Object> tjDailyVisitor();
+
+    /**
+     * 统计近一周访客数量
+     * @return
+     */
+    Map<String, Object> tjWeeklyVisitor();
+
+    /**
+     * 统计自定义日期的访客数量
+     * @param startTime
+     * @param endTime
+     * @return
+     */
+    Map<String, Object> tjVisitorsBetweenDate(String startTime, String endTime);
 }

@@ -23,6 +23,7 @@ import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
+import com.ruoyi.system.service.MessageSendService;
 import com.ruoyi.system.service.wechat.IWechatService;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
 import com.ruoyi.visitor.cmd.VisitorApplyAudit;
@@ -104,6 +105,15 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
 
     @Value("${qr.prefixUrl}")
     private String prefixUrl;
+
+    @Value("${sms.resultTemplateId}")
+    private String resultTemplateId;
+
+    @Value("${sms.auditTemplateId}")
+    private String auditTemplateId;
+
+    @Resource
+    private MessageSendService messageSendService;
 
     /**
      * 查询访客申请
@@ -216,35 +226,31 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             }
         }
         //向被访人推送消息
-        WechatSend wechatSend = new WechatSend();
-        if(StringUtils.isNotEmpty(sysUser.getOpenId())){
-            wechatSend.setOpenId(sysUser.getOpenId());
-            Map<String, WeChatTemplateMsg> map = new HashMap<>();
-            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(applyCode, null));
-            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(cmd.getVisitorName(), null));
-            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(cmd.getAppointmentTime(), "yyyy年MM月dd日"), null));
-            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(sysUser == null ? Strings.EMPTY :sysUser.getNickName(), null));
-//            StringBuffer stringBuffer = new StringBuffer();
-//            stringBuffer.append("来访者"+cmd.getVisitorName());
-//            stringBuffer.append("提交了一个预约申请,请尽快处理");
-//            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-//            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
-            wechatSend.setMessage(JSONObject.toJSONString(map));
-            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
-        }
+        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(cmd.getIntervieweeId()));
+//        WechatSend wechatSend = new WechatSend();
+//        if(StringUtils.isNotEmpty(sysUser.getOpenId())){
+//            wechatSend.setOpenId(sysUser.getOpenId());
+//            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+//            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(applyCode, null));
+//            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(cmd.getVisitorName(), null));
+//            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(cmd.getAppointmentTime(), "yyyy年MM月dd日"), null));
+//            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(sysUser == null ? Strings.EMPTY :sysUser.getNickName(), null));
+//            wechatSend.setMessage(JSONObject.toJSONString(map));
+//            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
+//        }
         //获取openId
-        if(StringUtils.isNotEmpty(cmd.getWechatCode())){
-            try{
-                JSONObject sessionKeyOpenId = iWechatService.getSessionKeyOrOpenId(cmd.getWechatCode());
-                String openId = sessionKeyOpenId.getString("openid");
-                if(StringUtils.isEmpty(openId)){
-                    throw new RuntimeException("授权超时");
-                }
-                visitorApply.setOpenId(openId);
-            }catch (Exception e){
-                throw new RuntimeException(e.getMessage());
-            }
-        }
+//        if(StringUtils.isNotEmpty(cmd.getWechatCode())){
+//            try{
+//                JSONObject sessionKeyOpenId = iWechatService.getSessionKeyOrOpenId(cmd.getWechatCode());
+//                String openId = sessionKeyOpenId.getString("openid");
+//                if(StringUtils.isEmpty(openId)){
+//                    throw new RuntimeException("授权超时");
+//                }
+//                visitorApply.setOpenId(openId);
+//            }catch (Exception e){
+//                throw new RuntimeException(e.getMessage());
+//            }
+//        }
         return visitorApplyMapper.insert(visitorApply);
     }
 
@@ -311,30 +317,24 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 redisHelper.hPut("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
             } else {
                 //向主管发送消息提示
-                SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
+                //SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
                 if (ObjectUtils.isNotEmpty(visitorApplyDb.getManagerId())){
                     SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
                     if(ObjectUtils.isNotEmpty(managerUser)){
                         //同意流转给主管
                         visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
-                        WechatSend wechatSend = new WechatSend();
-                        if(StringUtils.isNotEmpty(managerUser.getOpenId())){
-                            wechatSend.setOpenId(managerUser.getOpenId());
-                            Map<String, WeChatTemplateMsg> map = new HashMap<>();
-                            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(visitorApplyDb.getApplyCode(), null));
-                            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
-                            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
-                            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
-//                            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(sysUser.getNickName(), null));
-//                            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd"), null));
-//                            StringBuffer stringBuffer = new StringBuffer();
-//                            stringBuffer.append(sysUser.getNickName());
-//                            stringBuffer.append("提交了一个预约审核,请尽快处理");
-//                            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-//                            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
-                            wechatSend.setMessage(JSONObject.toJSONString(map));
-                            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
-                        }
+                        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(visitorApplyDb.getManagerId()));
+//                        WechatSend wechatSend = new WechatSend();
+//                        if(StringUtils.isNotEmpty(managerUser.getOpenId())){
+//                            wechatSend.setOpenId(managerUser.getOpenId());
+//                            Map<String, WeChatTemplateMsg> map = new HashMap<>();
+//                            map.put(appletProperties.getCharacter_string9(), new WeChatTemplateMsg(visitorApplyDb.getApplyCode(), null));
+//                            map.put(appletProperties.getThing2(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
+//                            map.put(appletProperties.getTime1(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
+//                            map.put(appletProperties.getThing5(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
+//                            wechatSend.setMessage(JSONObject.toJSONString(map));
+//                            wechatService.sendMsg(wechatSend,appletProperties.getTemplateId());
+//                        }
                     }else{
                         visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
                         //本地生成一个二维码推送给访客
@@ -346,7 +346,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                         QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                         //消息推送
-                        sendQrToVisitor(visitorApplyDb);
+                        //sendQrToVisitor(visitorApplyDb);
+                        messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
                     }
                 }else{
                     visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
@@ -358,7 +359,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                     }
                     QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                     //消息推送
-                    sendQrToVisitor(visitorApplyDb);
+                    //sendQrToVisitor(visitorApplyDb);
+                    messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
                 }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
@@ -406,13 +408,6 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             map.put(appletProperties.getTime5(), new WeChatTemplateMsg(DateUtil.format(visitorApplyDb.getAppointmentTime(), "yyyy年MM月dd日"), null));
             map.put(appletProperties.getThing12(), new WeChatTemplateMsg(intervieweeUser == null ? Strings.EMPTY :intervieweeUser.getNickName(), null));
             map.put(appletProperties.getThing1(), new WeChatTemplateMsg(VisitorStatusEnum.已审核.getInfo(), null));
-//            map.put(appletProperties.getTemplateParam1(), new WeChatTemplateMsg(visitorApplyDb.getVisitorName(), null));
-//            map.put(appletProperties.getTemplateParam2(), new WeChatTemplateMsg(DateUtil.format(new Date(), "yyyy-MM-dd HH:mm:ss"), null));
-//            StringBuffer stringBuffer = new StringBuffer();
-//            stringBuffer.append(visitorApplyDb.getVisitorName());
-//            stringBuffer.append("你提交的申请已审批通过,点击详情出示二维码");
-//            WeChatTemplateMsg weChatTemplateMsg = new WeChatTemplateMsg(stringBuffer.toString(), null);
-//            map.put(appletProperties.getTemplateParam3(), weChatTemplateMsg);
             wechatSend.setMessage(JSONObject.toJSONString(map));
             wechatService.sendMsg(wechatSend,appletProperties.getResultTemplateId());
         }
@@ -483,7 +478,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
         //消息推送
-        sendQrToVisitor(visitorApplyDb);
+        //sendQrToVisitor(visitorApplyDb);
+        messageSendService.sendNoticeToUser(resultTemplateId,visitorApplyDb.getApplyCode(), Arrays.asList(visitorApplyDb.getManagerId()));
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
@@ -694,6 +690,71 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             Date startDate = DateUtil.offsetDay(DateUtil.parse(startTime,"yyyy-MM-dd HH:mm:ss"),i);
             Date endDate = DateUtil.endOfDay(startDate);
             long num = monthList.stream().filter(f -> f.getCreateTime().after(startDate) && f.getCreateTime().before(endDate)).count();
+            dateList.add(DateUtil.format(startDate,"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjDailyVisitor() {
+        Map<String, Object> map = new HashMap<>();
+        Long days = DateUtil.between(DateUtil.beginOfMonth(new Date()), DateUtil.beginOfMonth(DateUtil.nextMonth()), DateUnit.DAY);
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getAppointmentTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getAppointmentTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= days; i++) {
+            Date startTime = DateUtil.offset(DateUtil.beginOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
+            Date endTime = DateUtil.offset(DateUtil.endOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).map(VisitorApply::getVisitorNumber).count();
+            dateList.add(DateUtil.format(startTime,"MM-dd"));
+            numList.add(num);
+        }
+        map.put("dateIndex", dateList);
+        map.put("actualData", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjWeeklyVisitor() {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getAppointmentTime, DateUtil.beginOfMonth(new Date()))
+                        .lt(VisitorApply::getAppointmentTime, DateUtil.endOfMonth(new Date())));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        for (int i = 1; i <= 7; i++) {
+            Date startTime = DateUtil.offsetDay(DateUtil.beginOfDay(new Date()),i - 7);
+            Date endTime = DateUtil.offsetDay(DateUtil.endOfDay(new Date()),i - 7);
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).map(VisitorApply::getVisitorNumber).count();
+            dateList.add(DateUtil.format(DateUtil.offset(new Date(),DateField.DAY_OF_MONTH,i-7),"MM-dd"));
+            numList.add(num);
+        }
+        map.put("categories", dateList);
+        map.put("dataList", numList);
+        return map;
+    }
+
+    @Override
+    public Map<String, Object> tjVisitorsBetweenDate(String startTime, String endTime) {
+        Map<String, Object> map = new HashMap<>();
+        List<VisitorApply> monthList = visitorApplyMapper.selectList(
+                new LambdaQueryWrapper<VisitorApply>()
+                        .gt(VisitorApply::getAppointmentTime, startTime)
+                        .lt(VisitorApply::getAppointmentTime, DateUtil.endOfDay(DateUtil.parse(endTime,"yyyy-MM-dd HH:mm:ss"))));
+        List<String> dateList = Lists.newArrayList();
+        List<Long> numList = Lists.newArrayList();
+        Long days = DateUtil.betweenDay(DateUtil.parseDate(startTime),DateUtil.parseDate(endTime),false);
+        for (int i = 0; i <= days; i++) {
+            Date startDate = DateUtil.offsetDay(DateUtil.parse(startTime,"yyyy-MM-dd HH:mm:ss"),i);
+            Date endDate = DateUtil.endOfDay(startDate);
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startDate) && f.getAppointmentTime().before(endDate)).map(VisitorApply::getVisitorNumber).count();
             dateList.add(DateUtil.format(startDate,"MM-dd"));
             numList.add(num);
         }
