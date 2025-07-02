@@ -582,6 +582,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             map.put("applyNum",0);
             map.put("doorNum",0);
             map.put("queryNum",0);
+            map.put("visitorNum",0);
             return map;
         }
         VisitorQueryCmd applyCmd = new VisitorQueryCmd();
@@ -593,6 +594,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         List<VisitorApply> doorList = SpringUtils.getAopProxy(this).selectVisitorApplyList(doorCmd);
         map.put("doorNum",doorList.size());
         map.put("queryNum",visitorApplyList.size());
+        map.put("visitorNum",visitorApplyList.stream().filter(f->f.getAppointmentTime().after(DateUtil.beginOfDay(new Date()))&&f.getAppointmentTime().before(DateUtil.endOfDay(new Date()))).map(VisitorApply::getVisitorNumber).count());
         return map;
     }
 

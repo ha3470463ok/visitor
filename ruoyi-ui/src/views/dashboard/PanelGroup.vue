@@ -1,6 +1,6 @@
 <template>
   <el-row :gutter="40" class="panel-group">
-    <el-col :xs="12" :sm="12" :lg="8" class="card-panel-col">
+    <el-col :xs="6" :sm="6" :lg="6" class="card-panel-col">
       <div class="card-panel">
         <div class="card-panel-icon-wrapper icon-people">
           <svg-icon icon-class="user" class-name="card-panel-icon" />
@@ -13,7 +13,7 @@
         </div>
       </div>
     </el-col>
-    <el-col :xs="12" :sm="12" :lg="8" class="card-panel-col">
+    <el-col :xs="6" :sm="6" :lg="6" class="card-panel-col">
       <div class="card-panel">
         <div class="card-panel-icon-wrapper icon-people">
           <svg-icon icon-class="user" class-name="card-panel-icon" />
@@ -26,7 +26,7 @@
         </div>
       </div>
     </el-col>
-    <el-col :xs="12" :sm="12" :lg="8" class="card-panel-col">
+    <el-col :xs="6" :sm="6" :lg="6" class="card-panel-col">
       <div class="card-panel">
         <div class="card-panel-icon-wrapper icon-people">
           <svg-icon icon-class="peoples" class-name="card-panel-icon" />
@@ -36,6 +36,19 @@
             访客申请查询
           </div>
           <count-to :start-val="0" :end-val=queryNum :duration="3200" class="card-panel-num" />
+        </div>
+      </div>
+    </el-col>
+    <el-col :xs="6" :sm="6" :lg="6" class="card-panel-col">
+      <div class="card-panel">
+        <div class="card-panel-icon-wrapper icon-people">
+          <svg-icon icon-class="peoples" class-name="card-panel-icon" />
+        </div>
+        <div class="card-panel-description">
+          <div class="card-panel-text">
+            当天访客人数
+          </div>
+          <count-to :start-val="0" :end-val=visitorNum :duration="3200" class="card-panel-num" />
         </div>
       </div>
     </el-col>
@@ -67,7 +80,8 @@ export default {
     return {
       applyNum:0,
       doorNum:0,
-      queryNum:0
+      queryNum:0,
+      visitorNum:0
     }
   },
   mounted(){
@@ -79,6 +93,7 @@ export default {
         this.applyNum = response.data.applyNum
 				this.doorNum = response.data.doorNum
 				this.queryNum = response.data.queryNum
+        this.visitorNum = response.data.visitorNum
       })
     },
     handleSetLineChartData(type) {

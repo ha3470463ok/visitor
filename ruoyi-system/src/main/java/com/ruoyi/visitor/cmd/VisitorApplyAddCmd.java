@@ -96,4 +96,8 @@ public class VisitorApplyAddCmd implements Serializable
     @ApiModelProperty("wechatCode")
     private String wechatCode;
 
+    @NotBlank(message = "来访类型不得为空！")
+    @NotNull(message = "来访类型不得为空！")
+    private String visitorType;
+
 }

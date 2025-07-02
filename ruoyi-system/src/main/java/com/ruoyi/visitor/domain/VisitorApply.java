@@ -111,5 +111,8 @@ public class VisitorApply implements Serializable
     @ApiModelProperty("openId")
     private String openId;
 
+    @ApiModelProperty("访问类型")
+    private String visitorType;
+
 
 }
