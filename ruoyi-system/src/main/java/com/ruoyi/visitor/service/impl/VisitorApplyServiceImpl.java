@@ -338,7 +338,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
                         //本地生成一个二维码推送给访客
                         String filePath = RuoYiConfig.getProfile();
-                        File file = new File(filePath+"/qr/"+StringUtils.format("{}", DateUtils.datePath()));
+                        File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
                         if(!file.exists()){
                             file.mkdirs();
                         }
@@ -352,7 +352,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                     visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
                     //本地生成一个二维码推送给访客
                     String filePath = RuoYiConfig.getProfile();
-                    File file = new File(filePath+"/qr/"+StringUtils.format("{}", DateUtils.datePath()));
+                    File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
                     if(!file.exists()){
                         file.mkdirs();
                     }
@@ -470,7 +470,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApplyReviewMapper.insert(visitorApplyReview);
         //本地生成一个二维码推送给访客
         String filePath = RuoYiConfig.getProfile();
-        File file = new File(filePath+"/qr/"+StringUtils.format("{}", DateUtils.datePath()));
+        File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
         if(!file.exists()){
             file.mkdirs();
         }
