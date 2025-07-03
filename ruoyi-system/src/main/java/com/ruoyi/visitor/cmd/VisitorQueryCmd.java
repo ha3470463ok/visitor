@@ -31,4 +31,6 @@ public class VisitorQueryCmd implements Serializable {
 
     private Date endTime;
 
+    private String visitorType;
+
 }

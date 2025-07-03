@@ -11,6 +11,13 @@
             <el-input style="width: 240px" v-model="queryParams.visitorName" placeholder="请输入来访人姓名" clearable
               @keyup.enter.native="handleQuery" />
           </el-form-item>
+
+          <el-form-item label="来访类型" prop="visitorType">
+            <el-select v-model="queryParams.visitorType" placeholder="请选择来访类型" style="width: 240px">
+              <el-option v-for="dict in dict.type.visitor_type" :key="dict.value" :label="dict.label" :value="dict.value">
+              </el-option>
+            </el-select>
+          </el-form-item>
    
           <el-form-item label="来访人企业" prop="company">
             <el-input style="width: 240px" v-model="queryParams.company" placeholder="请输入来访人企业" clearable
@@ -18,13 +25,13 @@
           </el-form-item>
 
           <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd"
+            <el-date-picker clearable v-model="queryParams.startTime" type="date" value-format="yyyy-MM-dd" style="width: 240px"
               placeholder="请选择开始时间">
             </el-date-picker>
           </el-form-item>
 
           <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd"
+            <el-date-picker clearable v-model="queryParams.endTime" type="date" value-format="yyyy-MM-dd" style="width: 240px"
               placeholder="请选择结束时间">
             </el-date-picker>
           </el-form-item>
@@ -80,11 +87,11 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="申请单编号" align="center" prop="applyCode" />
       <el-table-column label="来访人姓名" align="center" prop="visitorName" />
+      <el-table-column label="来访类型" align="center" prop="visitorTypeCn" />
       <el-table-column label="手机号码" align="center" prop="mobile" />
       <el-table-column label="来访人企业" align="center" prop="company" />
       <el-table-column label="预约时间" align="center" prop="appointmentTime" width="180"/>
       <el-table-column label="来访人数" align="center" prop="visitorNumber" />
-      <el-table-column label="来访事由" align="center" prop="reason" />
       <el-table-column label="被访人姓名" align="center" prop="intervieweeName" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
       <el-table-column label="审批状态" align="center" prop="statusCn" />
@@ -215,6 +222,7 @@ import { listApply, getApply, delApply, addApply, updateApply, audit, submit } f
 
 export default {
   name: "Apply",
+  dicts: ["visitor_type"],
   data() {
     return {
       // 遮罩层

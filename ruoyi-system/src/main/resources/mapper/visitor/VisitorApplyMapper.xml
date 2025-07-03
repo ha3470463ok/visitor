@@ -16,6 +16,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		   <if test="cmd.visitorName != null and cmd.visitorName !=''">
 			   and visitor_name like concat('%',#{cmd.visitorName},'%')
 		   </if>
+			<if test="cmd.visitorType != null and cmd.visitorType !=''">
+				and visitor_type like concat('%',#{cmd.visitorType},'%')
+			</if>
 		   <if test="cmd.company != null and cmd.company !=''">
 			   and company like concat('%',#{cmd.company},'%')
 		   </if>

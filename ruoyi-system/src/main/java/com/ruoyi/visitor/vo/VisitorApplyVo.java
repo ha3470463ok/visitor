@@ -135,4 +135,8 @@ public class VisitorApplyVo implements Serializable
      */
     private String qrUrl;
 
+    private String visitorType;
+
+    private String visitorTypeCn;
+
 }

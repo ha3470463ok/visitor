@@ -173,6 +173,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         List<VisitorApplyVo> resultList = visitorApplyConvert.dosToVos(list);
         resultList.forEach(e -> {
             e.setStatusCn(VisitorStatusEnum.getDescByCode(e.getStatus()));
+            e.setVisitorTypeCn(DictUtils.getDictLabel("visitor_type",e.getVisitorType()));
             SysUser sysUser = sysUserMapper.selectUserById(e.getIntervieweeId());
             if (ObjectUtils.isNotEmpty(sysUser)) {
                 e.setIntervieweeName(sysUser.getNickName());
