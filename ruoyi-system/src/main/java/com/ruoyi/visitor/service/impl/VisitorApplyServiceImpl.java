@@ -217,6 +217,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApply.setStatus(VisitorStatusEnum.已提交.getCode());
         SysUser sysUser = sysUserMapper.selectUserById(cmd.getIntervieweeId());
         if (ObjectUtils.isNotEmpty(sysUser)) {
+            visitorApply.setIntervieweeMobile(sysUser.getPhonenumber());
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
             SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
             if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
