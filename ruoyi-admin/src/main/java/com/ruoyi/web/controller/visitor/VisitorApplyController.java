@@ -158,7 +158,7 @@ public class VisitorApplyController extends BaseController
     }
 
     /**
-     * 主管批准
+     * 主管/总经理批准
      */
     @PreAuthorize("@ss.hasPermi('visitor:apply:submit')")
     @Log(title = "访客预约主管批准")

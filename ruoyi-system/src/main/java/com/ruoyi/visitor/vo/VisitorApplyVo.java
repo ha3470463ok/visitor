@@ -131,6 +131,11 @@ public class VisitorApplyVo implements Serializable
     private Boolean doormanFlag;
 
     /**
+     * 负责人flag
+     */
+    private Boolean leaderFlag;
+
+    /**
      * 二维码地址
      */
     private String qrUrl;
@@ -139,4 +144,5 @@ public class VisitorApplyVo implements Serializable
 
     private String visitorTypeCn;
 
+    private String leaderId;
 }

@@ -33,12 +33,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		   </if>
 		   <choose>
 			   <when test='cmd.queryType == "01" and adminFlag'>
-			      and status in ('01','02')
+			      and status in ('01','02','0201')
 			   </when>
 			   <when test='cmd.queryType == "01" and !adminFlag'>
 			      and (
 			        (status = '01' and interviewee_id = #{userId}) or
-			        (status = '02' and manager_id = #{userId})
+			        (status = '02' and manager_id = #{userId}) or
+				    (status = '0201' and leader_id = #{userId})
 				   )
 			   </when>
 			   <when test='cmd.queryType == "02"'>

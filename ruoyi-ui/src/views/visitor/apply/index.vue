@@ -118,7 +118,7 @@
             v-if="scope.row.status == '01' && scope.row.intervieweeFlag">审批</el-button>
           <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleSubmit(scope.row)"
             v-hasPermi="['visitor:apply:submit']"
-            v-if="scope.row.status == '02' && scope.row.managerFlag">批准</el-button>
+            v-if="(scope.row.status == '02' && scope.row.managerFlag)||scope.row.status == '0201' && scope.row.leaderFlag">批准</el-button>
         </template>
       </el-table-column>
     </el-table>

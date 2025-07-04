@@ -114,5 +114,8 @@ public class VisitorApply implements Serializable
     @ApiModelProperty("访问类型")
     private String visitorType;
 
+    @ApiModelProperty("总经理id")
+    private String leaderId;
+
 
 }

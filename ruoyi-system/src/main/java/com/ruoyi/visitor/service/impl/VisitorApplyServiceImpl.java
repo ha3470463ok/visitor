@@ -20,9 +20,11 @@ import com.ruoyi.common.exception.BusinessException;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.*;
 import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.system.domain.SysConfig;
 import com.ruoyi.system.mapper.SysDeptMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserPostMapper;
+import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.MessageSendService;
 import com.ruoyi.system.service.wechat.IWechatService;
 import com.ruoyi.visitor.cmd.VisitorApplyAddCmd;
@@ -115,6 +117,9 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
     @Resource
     private MessageSendService messageSendService;
 
+    @Resource
+    private ISysConfigService configService;
+
     /**
      * 查询访客申请
      *
@@ -126,9 +131,11 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         VisitorApply visitorApply = visitorApplyMapper.selectById(applyId);
         VisitorApplyVo visitorApplyVo = visitorApplyConvert.doToVo(visitorApply);
         SysUser sysUser = sysUserMapper.selectUserById(visitorApplyVo.getIntervieweeId());
-        visitorApplyVo.setIntervieweeName(sysUser.getNickName());
-        SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
-        visitorApplyVo.setIntervieweeDeptName(sysDept.getDeptName());
+        if(ObjectUtils.isNotEmpty(sysUser)){
+            visitorApplyVo.setIntervieweeName(sysUser.getNickName());
+            SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
+            visitorApplyVo.setIntervieweeDeptName(sysDept.getDeptName());
+        }
         if(ObjectUtils.isNotEmpty(visitorApplyVo.getSex())){
             visitorApplyVo.setSexCn(SexEnum.getDescByCode(visitorApplyVo.getSex()));
         }
@@ -183,6 +190,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 e.setIntervieweeFlag(Boolean.TRUE);
                 e.setManagerFlag(Boolean.TRUE);
                 e.setDoormanFlag(Boolean.TRUE);
+                e.setLeaderFlag(Boolean.TRUE);
             }else{
                 e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 if(ObjectUtils.isNotEmpty(e.getManagerId())){
@@ -192,6 +200,9 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                     e.setDoormanFlag(Boolean.TRUE);
                 }else{
                     e.setDoormanFlag(Boolean.FALSE);
+                }
+                if (StringUtils.isNotEmpty(e.getLeaderId())){
+                    e.setLeaderFlag(Integer.valueOf(e.getLeaderId()).intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 }
             }
         });
@@ -207,6 +218,16 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertVisitorApply(VisitorApplyAddCmd cmd) {
+        //如果大于3人则需总经理审核
+        if(cmd.getVisitorNumber().intValue() > 3){
+            String configString = configService.selectConfigByKey("team_visitor");
+            if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
+                SysConfig sysConfig = new SysConfig();
+                sysConfig.setConfigKey("team_visitor");
+                List<SysConfig> sysConfigList = configService.selectConfigList(sysConfig);
+                throw new RuntimeException("来访人数大于3的时候应选择来访类型为"+sysConfigList.get(0).getRemark());
+            }
+        }
         VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
         RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
@@ -221,7 +242,14 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
             SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
             if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
-                visitorApply.setManagerId(Long.valueOf(sysDept.getLeader()));
+                //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
+                visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : Long.valueOf(sysDept.getLeader()));
+            }
+            if(cmd.getVisitorNumber().intValue() > 3){
+                SysDept parentSysDept = sysDeptMapper.selectDeptById(sysDept.getParentId());
+                if(ObjectUtils.isNotEmpty(parentSysDept)){
+                    visitorApply.setLeaderId(parentSysDept.getLeader());
+                }
             }
         }
         //向被访人推送消息
@@ -304,6 +332,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             throw new RuntimeException("查询不到预约单申请信息");
         }
         if ("01".equals(cmd.getType())) {
+            //受访人审批流程中
             Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class) == null
                     ? 1 : redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class);
             if (!cmd.getReviewStatus()) {
@@ -342,24 +371,28 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         if(!file.exists()){
                             file.mkdirs();
                         }
-                        //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                         QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
                         //消息推送
                         //sendQrToVisitor(visitorApplyDb);
                         messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！",visitorApplyDb.getMobile());
                     }
                 }else{
-                    visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
-                    //本地生成一个二维码推送给访客
-                    String filePath = RuoYiConfig.getProfile();
-                    File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
-                    if(!file.exists()){
-                        file.mkdirs();
+                    if(StringUtils.isEmpty(visitorApplyDb.getLeaderId())){
+                        visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                        //本地生成一个二维码推送给访客
+                        String filePath = RuoYiConfig.getProfile();
+                        File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
+                        if(!file.exists()){
+                            file.mkdirs();
+                        }
+                        QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+                        //消息推送
+                        //sendQrToVisitor(visitorApplyDb);
+                        messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
+                    }else{
+                        visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
+                        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
                     }
-                    QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
-                    //消息推送
-                    //sendQrToVisitor(visitorApplyDb);
-                    messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
                 }
             }
             VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
@@ -455,11 +488,39 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
-        visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
         VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
+        //判断是否需要总经理签字
+        if(StringUtils.isEmpty(visitorApplyDb.getLeaderId())){
+            visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+            visitorApplyReview.setReviewType("02");
+            messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
+            //本地生成一个二维码推送给访客
+            String filePath = RuoYiConfig.getProfile();
+            File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
+            if(!file.exists()){
+                file.mkdirs();
+            }
+            QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+        }else{
+            if(visitorApplyDb.getStatus().equals(VisitorStatusEnum.总经理审核.getCode())){
+                visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                visitorApplyReview.setReviewType("02");
+                messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
+                //本地生成一个二维码推送给访客
+                String filePath = RuoYiConfig.getProfile();
+                File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
+                if(!file.exists()){
+                    file.mkdirs();
+                }
+                QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+            }else{
+                visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
+                visitorApplyReview.setReviewType("03");
+                messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
+            }
+        }
         visitorApplyReview.setApplyId(cmd.getApplyId());
         //类型被访人
-        visitorApplyReview.setReviewType("01");
         visitorApplyReview.setIntervieweeId(userId);
         visitorApplyReview.setIntervieweeStatus(Boolean.TRUE);
         Integer currentVersion = redisHelper.hGet("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), Integer.class) == null
@@ -468,17 +529,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApplyReview.setCreateBy(String.valueOf(userId));
         visitorApplyReview.setCreateTime(new Date());
         visitorApplyReviewMapper.insert(visitorApplyReview);
-        //本地生成一个二维码推送给访客
-        String filePath = RuoYiConfig.getProfile();
-        File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
-        if(!file.exists()){
-            file.mkdirs();
-        }
-        //QRCodeGenerator.generateQRCode("localhost:18080/visitor/apply/scanQrForAllow/"+visitorApplyDb.getApplyCode(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
-        QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
-        //消息推送
         //sendQrToVisitor(visitorApplyDb);
-        messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
         return visitorApplyMapper.updateById(visitorApplyDb);
     }
 
