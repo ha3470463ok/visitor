@@ -140,4 +140,5 @@ public interface SysUserMapper extends BaseMapper<SysUser>
      * @param userId
      */
     void resetUserOpenId(Long userId);
+
 }
