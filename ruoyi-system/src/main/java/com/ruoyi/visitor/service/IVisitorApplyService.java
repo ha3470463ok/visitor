@@ -85,10 +85,10 @@ public interface IVisitorApplyService extends IService<VisitorApply>
 
     /**
      * 门岗扫二维码允许同行
-     * @param applyId
+     * @param visitorApplySubmit
      * @return
      */
-    int scanQrForAllow(Long applyId);
+    int scanQrForAllow(VisitorApplySubmit visitorApplySubmit);
 
     /**
      * 主管批准

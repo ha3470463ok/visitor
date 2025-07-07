@@ -62,10 +62,11 @@ export function submit(data){
 }
 
 // 扫二维码放行或完结
-export function scanQrForAllow(applyCode){
+export function scanQrForAllow(data){
   return request({
-    url: '/visitor/apply/scanQrForAllow/' + applyCode,
-    method: 'get'
+    url: '/visitor/apply/scanQrForAllow',
+    method: 'post',
+    data: data
   })
 }
 

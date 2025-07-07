@@ -3,6 +3,7 @@ package com.ruoyi.visitor.cmd;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
@@ -18,8 +19,13 @@ public class VisitorApplySubmit implements Serializable {
     /**
      * 图片url
      */
-    @NotNull(message = "上传照片不得为空")
-    @NotBlank(message = "上传照片不得为空")
     private String url;
+
+    /**
+     * 卡号
+     */
+    @NotEmpty(message = "卡号不得为空")
+    @NotBlank(message = "卡号不得为空")
+    private String cardNo;
 
 }

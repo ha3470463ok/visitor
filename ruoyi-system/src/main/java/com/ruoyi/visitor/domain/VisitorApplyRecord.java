@@ -36,6 +36,8 @@ public class VisitorApplyRecord implements Serializable {
     /** 照片路径*/
     private String url;
 
+    private String cardNo;
+
     /** 创建时间*/
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;

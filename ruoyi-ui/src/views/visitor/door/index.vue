@@ -173,12 +173,16 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="审批" :visible.sync="scanOpen" width="30%" append-to-body>
-      <span>{{ this.scanContent }}</span>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="scanSubmit">确 定</el-button>
-        <el-button @click="scanCancel">取 消</el-button>
-      </span>
+    <el-dialog title="审批" :visible.sync="scanOpen" width="500px" append-to-body>
+      <el-form ref="scanForm" :model="scanForm" :rules="scanRules" label-width="50px">
+        <el-form-item label="卡号" prop="cardNo">
+            <el-input v-model="scanForm.cardNo" placeholder="请输入卡号"/>
+          </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+          <el-button type="primary" @click="scanSubmit">确 定</el-button>
+          <el-button @click="scanCancel">取 消</el-button>
+        </div>
     </el-dialog>
 
 
@@ -235,6 +239,10 @@ export default {
       },
       // 表单参数
       form: {},
+      scanForm:{
+        applyId: null,
+        cardNo: null,
+      },
       //审核表单
       submitform: {
         applyId: null,
@@ -290,6 +298,11 @@ export default {
           { required: true, message: "创建时间不能为空", trigger: "blur" }
         ]
       },
+      scanRules: {
+        cardNo: [
+          { required: true, message: "卡号不能为空", trigger: "blur" }
+        ]
+      },
       scanOpen: false,
       applyId: null,
       scanContent: null,
@@ -336,6 +349,13 @@ export default {
         createTime: null
       };
       this.resetForm("form");
+    },
+    scanReset() {
+      this.scanForm = {
+        applyId: null,
+        cardNo: null,
+      };
+      this.resetForm("scanForm");
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -413,21 +433,27 @@ export default {
       } else {
         this.scanContent = "是否完结？";
       }
+      this.scanReset();
       this.scanOpen = true;
       this.applyId = row.applyId;
     },
     scanCancel() {
       this.scanOpen = false;
-      this.applyId = null;
+      this.scanReset();
     },
     scanSubmit() {
-      scanQrForAllow(this.applyId).then(response => {
-        this.scanOpen = false;
-        this.$modal.msgSuccess("操作成功");
-        this.getList();
-      }).catch(() => {
-        this.scanOpen = false;
-      })
+      this.$refs["scanForm"].validate(valid => {
+        if(valid){
+          this.scanForm.applyId = this.applyId;
+          scanQrForAllow(this.scanForm).then(response => {
+            this.scanOpen = false;
+            this.$modal.msgSuccess("操作成功");
+            this.getList();
+        }).catch(() => {
+          this.scanOpen = false;
+        })
+        }
+      });
     }
   }
 };

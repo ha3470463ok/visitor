@@ -447,14 +447,14 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int scanQrForAllow(Long applyId) {
+    public int scanQrForAllow(VisitorApplySubmit visitorApplySubmit) {
         Long userId;
         try{
             userId = SecurityUtils.getUserId();
         }catch (Exception e){
             userId = 0L;
         }
-        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(applyId);
+        VisitorApply visitorApplyDb = visitorApplyMapper.selectById(visitorApplySubmit.getApplyId());
         if (ObjectUtils.isEmpty(visitorApplyDb)) {
             throw new RuntimeException("查询不到预约单记录信息");
         }
@@ -464,15 +464,32 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApplyRecord.setCreateTime(new Date());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             // 校验当前时间是否在预约时间之后
-            if(visitorApplyDb.getAppointmentTime().after(new Date())){
-                throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
+            if(visitorApplyDb.getAppointmentTime().after(new Date())||DateUtil.endOfDay(visitorApplyDb.getAppointmentTime()).before(new Date())){
+                throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"至"+DateUtil.format(DateUtil.endOfDay(visitorApplyDb.getAppointmentTime()),"yyyy-MM-dd HH:mm:ss")+"放行！");
             }
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
             // 0-进 1-出
             visitorApplyRecord.setType("0");
+            visitorApplyRecord.setCardNo(visitorApplySubmit.getCardNo());
         } else if (VisitorStatusEnum.已放行.getCode().equals(visitorApplyDb.getStatus())) {
             visitorApplyDb.setStatus(VisitorStatusEnum.已完结.getCode());
             visitorApplyRecord.setType("1");
+            //核对进出卡号是否一致
+            List<VisitorApplyRecord> visitorApplyRecordList = visitorApplyRecordMapper.selectList(
+                    new LambdaQueryWrapper<VisitorApplyRecord>()
+                            .eq(VisitorApplyRecord::getApplyId,visitorApplySubmit.getApplyId())
+                            .eq(VisitorApplyRecord::getType,0).orderByDesc(VisitorApplyRecord::getCreateTime));
+            if(CollectionUtils.isEmpty(visitorApplyRecordList)){
+                throw new RuntimeException("查询不到该申请单的入场信息");
+            }
+            VisitorApplyRecord firstRecord = visitorApplyRecordList.get(0);
+            if(StringUtils.isEmpty(firstRecord.getCardNo())){
+                throw new RuntimeException("查询不到该申请单的入场卡号");
+            }
+            if(!firstRecord.getCardNo().equals(visitorApplySubmit.getCardNo())){
+                throw new RuntimeException("该申请单出场卡号和入场卡号不一致");
+            }
+            visitorApplyRecord.setCardNo(visitorApplySubmit.getCardNo());
         } else{
             throw new RuntimeException("当前申请单状态异常");
         }
@@ -710,8 +727,8 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         visitorApplyRecord.setUrl(cmd.getUrl());
         if (VisitorStatusEnum.已审核.getCode().equals(visitorApplyDb.getStatus())) {
             // 校验当前时间是否在预约时间之后
-            if(visitorApplyDb.getAppointmentTime().after(new Date())){
-                throw new BusinessException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"后放行！");
+            if(visitorApplyDb.getAppointmentTime().after(new Date())||DateUtil.endOfDay(visitorApplyDb.getAppointmentTime()).before(new Date())){
+                throw new RuntimeException("当前时间不在预约单批准时间范围内，请在"+DateUtil.format(visitorApplyDb.getAppointmentTime(),"yyyy-MM-dd HH:mm:ss")+"至"+DateUtil.format(DateUtil.endOfDay(visitorApplyDb.getAppointmentTime()),"yyyy-MM-dd HH:mm:ss")+"放行！");
             }
             visitorApplyDb.setStatus(VisitorStatusEnum.已放行.getCode());
             // 0-进 1-出
