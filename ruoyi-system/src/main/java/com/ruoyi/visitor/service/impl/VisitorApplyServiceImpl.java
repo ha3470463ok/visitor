@@ -253,7 +253,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             }
         }
         //向被访人推送消息
-        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(cmd.getIntervieweeId()));
+        messageSendService.sendNoticeToUser(auditTemplateId,"访客"+cmd.getVisitorName()+"提交了一条预约申请，编号为"+applyCode+"请及时审核！", Arrays.asList(cmd.getIntervieweeId()));
 //        WechatSend wechatSend = new WechatSend();
 //        if(StringUtils.isNotEmpty(sysUser.getOpenId())){
 //            wechatSend.setOpenId(sysUser.getOpenId());
@@ -351,7 +351,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                     if(ObjectUtils.isNotEmpty(managerUser)){
                         //同意流转给主管
                         visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
-                        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(visitorApplyDb.getManagerId()));
+                        messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(visitorApplyDb.getManagerId()));
 //                        WechatSend wechatSend = new WechatSend();
 //                        if(StringUtils.isNotEmpty(managerUser.getOpenId())){
 //                            wechatSend.setOpenId(managerUser.getOpenId());
@@ -391,7 +391,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                         messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
                     }else{
                         visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
-                        messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
+                        messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
                     }
                 }
             }
@@ -533,7 +533,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             }else{
                 visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
                 visitorApplyReview.setReviewType("03");
-                messageSendService.sendNoticeToUser(auditTemplateId,"访客提交了一条预约申请，请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
+                messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
             }
         }
         visitorApplyReview.setApplyId(cmd.getApplyId());
