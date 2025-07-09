@@ -158,6 +158,12 @@
         <el-form-item label="来访人数" prop="visitorNumber">
           <el-input v-model="form.visitorNumber" placeholder="请输入来访人数" readonly />
         </el-form-item>
+        <el-form-item label="来访类型" prop="visitorTypeCn">
+          <el-input v-model="form.visitorTypeCn" placeholder="请输入来访类型" readonly />
+        </el-form-item>
+        <el-form-item label="是否进入车间办公室" prop="intoFlagCn">
+          <el-input v-model="form.intoFlagCn" placeholder="请输入是否进入车间办公室" readonly />
+        </el-form-item>
         <el-form-item label="来访事由" prop="reason">
           <el-input v-model="form.reason" placeholder="请输入来访事由" readonly />
         </el-form-item>
@@ -284,6 +290,12 @@ export default {
         ],
         visitorNumber: [
           { required: true, message: "来访人数不能为空", trigger: "blur" }
+        ],
+        visitorTypeCn: [
+          { required: true, message: "来访类型不能为空", trigger: "blur" }
+        ],
+        intoFlagCn: [
+          { required: true, message: "是否进入车间办公室不能为空", trigger: "blur" }
         ],
         reason: [
           { required: true, message: "来访事由不能为空", trigger: "blur" }

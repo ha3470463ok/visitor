@@ -100,4 +100,7 @@ public class VisitorApplyAddCmd implements Serializable
     @NotNull(message = "来访类型不得为空！")
     private String visitorType;
 
+    @NotNull(message = "是否进入车间办公室不得为空！")
+    private Boolean intoFlag;
+
 }

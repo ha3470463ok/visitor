@@ -3,11 +3,13 @@ package com.ruoyi.visitor.service.impl;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.BooleanUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.common.config.AppletProperties;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.entity.SysDept;
@@ -42,6 +44,7 @@ import com.ruoyi.visitor.service.IVisitorApplyService;
 import com.ruoyi.visitor.vo.VisitorApplyVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.Lists;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -139,6 +142,10 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         if(ObjectUtils.isNotEmpty(visitorApplyVo.getSex())){
             visitorApplyVo.setSexCn(SexEnum.getDescByCode(visitorApplyVo.getSex()));
         }
+        if(StringUtils.isNotEmpty(visitorApplyVo.getVisitorType())){
+            visitorApplyVo.setVisitorTypeCn(DictUtils.getDictLabel("visitor_type",visitorApplyVo.getVisitorType()));
+        }
+        visitorApplyVo.setIntoFlagCn(Boolean.TRUE.equals(visitorApplyVo.getIntoFlag())?"是":"否");
         return visitorApplyVo;
     }
 
@@ -219,15 +226,15 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
     @Transactional(rollbackFor = Exception.class)
     public int insertVisitorApply(VisitorApplyAddCmd cmd) {
         //如果大于3人则需总经理审核
-        if(cmd.getVisitorNumber().intValue() > 3){
-            String configString = configService.selectConfigByKey("team_visitor");
-            if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
-                SysConfig sysConfig = new SysConfig();
-                sysConfig.setConfigKey("team_visitor");
-                List<SysConfig> sysConfigList = configService.selectConfigList(sysConfig);
-                throw new RuntimeException("来访人数大于3的时候应选择来访类型为"+sysConfigList.get(0).getRemark());
-            }
-        }
+//        if(cmd.getVisitorNumber().intValue() > 3){
+//            String configString = configService.selectConfigByKey("team_visitor");
+//            if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
+//                SysConfig sysConfig = new SysConfig();
+//                sysConfig.setConfigKey("team_visitor");
+//                List<SysConfig> sysConfigList = configService.selectConfigList(sysConfig);
+//                throw new RuntimeException("来访人数大于3的时候应选择来访类型为"+sysConfigList.get(0).getRemark());
+//            }
+//        }
         VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
         RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
@@ -240,15 +247,23 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         if (ObjectUtils.isNotEmpty(sysUser)) {
             visitorApply.setIntervieweeMobile(sysUser.getPhonenumber());
             visitorApply.setIntervieweeDept(sysUser.getDeptId());
-            SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
-            if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
+            //不进入车间办公室直接受访者审批即可
+            if(cmd.getIntoFlag()){
+                SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
+                //人数大于3并且不是供应商或者施工需要GM审核
                 //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
-                visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : Long.valueOf(sysDept.getLeader()));
-            }
-            if(cmd.getVisitorNumber().intValue() > 3){
-                SysDept parentSysDept = sysDeptMapper.selectDeptById(sysDept.getParentId());
-                if(ObjectUtils.isNotEmpty(parentSysDept)){
-                    visitorApply.setLeaderId(parentSysDept.getLeader());
+                if(cmd.getVisitorNumber().intValue() > 3){
+                    String configString = configService.selectConfigByKey("team_visitor");
+                    if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
+                        SysDept parentSysDept = sysDeptMapper.selectDeptById(sysDept.getParentId());
+                        if(ObjectUtils.isNotEmpty(parentSysDept)){
+                            visitorApply.setLeaderId(parentSysDept.getLeader());
+                        }
+                    }
+                }
+                if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
+                    //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
+                    visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : Long.valueOf(sysDept.getLeader()));
                 }
             }
         }

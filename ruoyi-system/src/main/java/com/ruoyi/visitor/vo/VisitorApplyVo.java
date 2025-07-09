@@ -142,7 +142,12 @@ public class VisitorApplyVo implements Serializable
 
     private String visitorType;
 
+    @Excel(name = "来访类型")
     private String visitorTypeCn;
 
     private String leaderId;
+
+    private Boolean intoFlag;
+
+    private String intoFlagCn;
 }

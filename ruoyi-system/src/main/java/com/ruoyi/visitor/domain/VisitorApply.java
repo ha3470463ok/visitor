@@ -117,5 +117,8 @@ public class VisitorApply implements Serializable
     @ApiModelProperty("总经理id")
     private String leaderId;
 
+    @ApiModelProperty("是否进入车间办公室")
+    private Boolean intoFlag;
+
 
 }
