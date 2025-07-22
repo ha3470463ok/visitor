@@ -358,6 +358,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 visitorApplyDb.setStatus(VisitorStatusEnum.驳回.getCode());
                 //推送公众号消息
                 redisHelper.hPut("com.ruoyi.visitor.applyVersion", String.valueOf(cmd.getApplyId()), currentVersion + 1);
+                messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已被驳回！",visitorApplyDb.getMobile());
             } else {
                 //向主管发送消息提示
                 //SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
