@@ -97,14 +97,15 @@
       <el-table-column label="审批状态" align="center" prop="statusCn" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <!-- <el-button
+          <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
+            @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['visitor:apply:edit']"
+            v-if="scope.row.status == '01' && scope.row.intervieweeFlag"
           >修改</el-button>
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
@@ -113,9 +114,11 @@
           >删除</el-button> -->
           <el-button size="mini" type="text" icon="el-icon-document"
             @click="handleUpdate(scope.row, 'detail')">详情</el-button>
+
           <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleUpdate(scope.row)"
             v-hasPermi="['visitor:apply:edit']"
             v-if="scope.row.status == '01' && scope.row.intervieweeFlag">审批</el-button>
+
           <el-button size="mini" type="text" icon="el-icon-s-custom" @click="handleSubmit(scope.row)"
             v-hasPermi="['visitor:apply:submit']"
             v-if="(scope.row.status == '02' && scope.row.managerFlag)||scope.row.status == '0201' && scope.row.leaderFlag">批准</el-button>
@@ -154,8 +157,8 @@
           <el-input v-model="form.intervieweeDeptName" placeholder="请输入被访人部门" readonly />
         </el-form-item>
         <el-form-item label="预约时间" prop="appointmentTime">
-          <el-date-picker clearable v-model="form.appointmentTime" type="date" value-format="yyyy-MM-dd HH:mm:ss"
-            placeholder="请选择预约时间" readonly>
+          <el-date-picker clearable v-model="form.appointmentTime" type="datetime" value-format="yyyy-MM-dd HH:mm:ss"
+            placeholder="请选择预约时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="来访人数" prop="visitorNumber">
@@ -179,6 +182,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handlePass" v-if="comefrom == null">审 核</el-button>
+        <el-button type="primary" @click="submitForm" v-if="comefrom == 'edit'">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
