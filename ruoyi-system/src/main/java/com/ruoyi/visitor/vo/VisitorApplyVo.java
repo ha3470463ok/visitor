@@ -109,6 +109,7 @@ public class VisitorApplyVo implements Serializable
     @Excel(name = "备注")
     private String remark;
 
+
     @ApiModelProperty("创建时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
