@@ -102,6 +102,7 @@
       <el-table-column label="被访人姓名" align="center" prop="intervieweeName" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="180"/>
       <el-table-column label="审批状态" align="center" prop="statusCn" />
+      <el-table-column label="审批人" align="center" prop="nextApprover" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-document"

@@ -192,6 +192,21 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             if (ObjectUtils.isNotEmpty(sysUser)) {
                 e.setIntervieweeName(sysUser.getNickName());
             }
+            if(VisitorStatusEnum.已提交.getCode().equals(e.getStatus())){
+                e.setNextApprover(sysUser.getNickName());
+            }else if(VisitorStatusEnum.审核中.getCode().equals(e.getStatus())){
+                if(ObjectUtils.isNotEmpty(e.getManagerId())){
+                    SysUser managerSysUser = sysUserMapper.selectUserById(e.getManagerId());
+                    e.setNextApprover(managerSysUser.getNickName());
+                }
+            }else if(VisitorStatusEnum.总经理审核.getCode().equals(e.getStatus())){
+                if(ObjectUtils.isNotEmpty(e.getLeaderId())){
+                    SysUser leaderSysUser = sysUserMapper.selectUserById(Long.valueOf(e.getLeaderId()));
+                    e.setNextApprover(leaderSysUser.getNickName());
+                }
+            }else if(VisitorStatusEnum.已审核.getCode().equals(e.getStatus())||VisitorStatusEnum.已放行.getCode().equals(e.getStatus())){
+                e.setNextApprover("门岗");
+            }
             e.setSexCn(SexEnum.getDescByCode(e.getSex()));
             if(adminFlag){
                 e.setIntervieweeFlag(Boolean.TRUE);

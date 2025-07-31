@@ -151,4 +151,6 @@ public class VisitorApplyVo implements Serializable
     private Boolean intoFlag;
 
     private String intoFlagCn;
+
+    private String nextApprover;
 }

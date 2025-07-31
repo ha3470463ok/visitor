@@ -3,11 +3,7 @@
     <el-table v-loading="loading" :data="applyRecordList">
       <el-table-column label="序号" type="index" min-width="5%" />
       <el-table-column label="进出标志" align="center" prop="typeCn" />
-      <el-table-column prop="url" label="照片" align="center" width="100px" height="100px">
-        <template slot-scope="scope">
-          <el-image :src="scope.row.url" style="width: 50px; height: 50px;" :preview-src-list="[scope.row.url]" v-if="scope.row.url"></el-image>
-        </template>
-      </el-table-column>
+      <el-table-column label="卡号" align="center" prop="cardNo"/>
       <el-table-column label="时间" align="center" prop="createTime" />
       <el-table-column label="操作人" align="center" prop="doormanUserName" />
     </el-table>
