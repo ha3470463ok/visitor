@@ -241,16 +241,6 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertVisitorApply(VisitorApplyAddCmd cmd) {
-        //如果大于3人则需总经理审核
-//        if(cmd.getVisitorNumber().intValue() > 3){
-//            String configString = configService.selectConfigByKey("team_visitor");
-//            if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
-//                SysConfig sysConfig = new SysConfig();
-//                sysConfig.setConfigKey("team_visitor");
-//                List<SysConfig> sysConfigList = configService.selectConfigList(sysConfig);
-//                throw new RuntimeException("来访人数大于3的时候应选择来访类型为"+sysConfigList.get(0).getRemark());
-//            }
-//        }
         VisitorApply visitorApply = visitorApplyConvert.cmdToDo(cmd);
         visitorApply.setCreateTime(DateUtils.getNowDate());
         RedisAtomicLong entityIdCounter = new RedisAtomicLong("com.ruoyi.visitor." + DateUtil.format(new Date(), "yyyy-MM-dd"), redisTemplate.getConnectionFactory());
@@ -267,23 +257,22 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             if(cmd.getIntoFlag()){
                 SysDept sysDept = sysDeptMapper.selectDeptById(sysUser.getDeptId());
                 //人数大于3并且不是供应商或者施工需要GM审核
-                //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
                 if(cmd.getVisitorNumber().intValue() > 3){
                     String configString = configService.selectConfigByKey("team_visitor");
                     if(!Arrays.asList(configString.split(",")).contains(cmd.getVisitorType())){
                         SysDept parentSysDept = sysDeptMapper.selectDeptById(sysDept.getParentId());
                         if(ObjectUtils.isNotEmpty(parentSysDept)){
+                            //Todo 获取N/S总经理信息
                             visitorApply.setLeaderId(parentSysDept.getLeader());
                         }
                     }
                 }
                 if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
-                    //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
                     List<Long> leaderList = Arrays.asList(sysDept.getLeader().split(",")).stream().map(Long::new).collect(Collectors.toList());
                     if(!leaderList.contains(cmd.getIntervieweeId())){
+                        //判断如果受访人不是部门manager，则需要赋值manager信息
                         visitorApply.setManagerId(sysDept.getLeader());
                     }
-                    //visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : sysDept.getLeader());
                 }
             }
         }
