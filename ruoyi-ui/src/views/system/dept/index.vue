@@ -123,8 +123,9 @@
             <el-form-item label="负责人" prop="leader">
               <!-- <el-input v-model="form.leader" placeholder="请输入负责人" maxlength="20" /> -->
               <el-select
+                multiple
                 filterable
-                v-model="form.leader"
+                v-model="form.leaders"
                 placeholder="可输入部门名称/人员姓名搜索"
                 style="width: 100%"
                 clearable
@@ -281,7 +282,7 @@ export default {
         parentId: undefined,
         deptName: undefined,
         orderNum: undefined,
-        leader: undefined,
+        leaders: [],
         phone: undefined,
         email: undefined,
         status: "0"
@@ -321,10 +322,9 @@ export default {
     handleUpdate(row) {
       this.reset();
       getDept(row.deptId).then(response => {
-        if (response.data.leader != null) {
-          response.data.leader = Number(response.data.leader);
-        }
         this.form = response.data;
+        //this.userList = response.data.leaders;
+        this.$set(this.form, "leaders", response.data.leaders);
         this.open = true;
         this.title = "修改部门";
         listDeptExcludeChild(row.deptId).then(response => {

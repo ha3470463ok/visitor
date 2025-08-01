@@ -8,6 +8,7 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -40,6 +41,17 @@ public class SysDept extends BaseEntity
 
     /** 负责人 */
     private String leader;
+
+    @TableField(exist = false)
+    private List<Long> leaders;
+
+    public List<Long> getLeaders() {
+        return leaders;
+    }
+
+    public void setLeaders(List<Long> leaders) {
+        this.leaders = leaders;
+    }
 
     /** 联系电话 */
     private String phone;

@@ -58,6 +58,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 访客申请Service业务层处理
@@ -196,7 +197,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 e.setNextApprover(sysUser.getNickName());
             }else if(VisitorStatusEnum.审核中.getCode().equals(e.getStatus())){
                 if(ObjectUtils.isNotEmpty(e.getManagerId())){
-                    SysUser managerSysUser = sysUserMapper.selectUserById(e.getManagerId());
+                    SysUser managerSysUser = sysUserMapper.selectUserById(Long.valueOf(e.getManagerId().split(",")[e.getManagerIndex()]));
                     e.setNextApprover(managerSysUser.getNickName());
                 }
             }else if(VisitorStatusEnum.总经理审核.getCode().equals(e.getStatus())){
@@ -216,7 +217,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
             }else{
                 e.setIntervieweeFlag(e.getIntervieweeId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 if(ObjectUtils.isNotEmpty(e.getManagerId())){
-                    e.setManagerFlag(e.getManagerId().intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
+                    e.setManagerFlag(Long.valueOf(e.getManagerId().split(",")[e.getManagerIndex()]).intValue()==userId.intValue()?Boolean.TRUE:Boolean.FALSE);
                 }
                 if(SecurityUtils.hasRole("door")){
                     e.setDoormanFlag(Boolean.TRUE);
@@ -278,7 +279,11 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 }
                 if(ObjectUtils.isNotEmpty(sysDept)&&ObjectUtils.isNotEmpty(sysDept.getLeader())){
                     //判断如果受访人是部门leader，根据人数是否大于3，如果3人以内则直接不需要赋值主管
-                    visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : Long.valueOf(sysDept.getLeader()));
+                    List<Long> leaderList = Arrays.asList(sysDept.getLeader().split(",")).stream().map(Long::new).collect(Collectors.toList());
+                    if(!leaderList.contains(cmd.getIntervieweeId())){
+                        visitorApply.setManagerId(sysDept.getLeader());
+                    }
+                    //visitorApply.setManagerId(Integer.valueOf(sysDept.getLeader()).intValue() == cmd.getIntervieweeId().intValue() ? null : sysDept.getLeader());
                 }
             }
         }
@@ -378,11 +383,11 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 //向主管发送消息提示
                 //SysUser intervieweeUser = sysUserMapper.selectUserById(visitorApplyDb.getIntervieweeId());
                 if (ObjectUtils.isNotEmpty(visitorApplyDb.getManagerId())){
-                    SysUser managerUser = sysUserMapper.selectUserById(visitorApplyDb.getManagerId());
+                    SysUser managerUser = sysUserMapper.selectUserById(Long.valueOf(visitorApplyDb.getManagerId().split(",")[visitorApplyDb.getManagerIndex()]));
                     if(ObjectUtils.isNotEmpty(managerUser)){
                         //同意流转给主管
                         visitorApplyDb.setStatus(VisitorStatusEnum.审核中.getCode());
-                        messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(visitorApplyDb.getManagerId()));
+                        messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getManagerId().split(",")[visitorApplyDb.getManagerIndex()])));
 //                        WechatSend wechatSend = new WechatSend();
 //                        if(StringUtils.isNotEmpty(managerUser.getOpenId())){
 //                            wechatSend.setOpenId(managerUser.getOpenId());
@@ -539,16 +544,22 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         VisitorApplyReview visitorApplyReview = new VisitorApplyReview();
         //判断是否需要总经理签字
         if(StringUtils.isEmpty(visitorApplyDb.getLeaderId())){
-            visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
-            visitorApplyReview.setReviewType("02");
-            messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
-            //本地生成一个二维码推送给访客
-            String filePath = RuoYiConfig.getProfile();
-            File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
-            if(!file.exists()){
-                file.mkdirs();
+            if(visitorApplyDb.getManagerIndex()+1 == visitorApplyDb.getManagerId().split(",").length){
+                visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
+                messageSendService.sendNoticeToApply(resultTemplateId,"尊敬的访客您好，您提交的访客编号为"+visitorApplyDb.getApplyCode()+"已审批通过！", visitorApplyDb.getMobile());
+                //本地生成一个二维码推送给访客
+                String filePath = RuoYiConfig.getProfile();
+                File file = new File(filePath+"/qr/"+visitorApplyDb.getApplyCode().substring(2,6)+File.separator+visitorApplyDb.getApplyCode().substring(6,8)+File.separator+visitorApplyDb.getApplyCode().substring(8,10));
+                if(!file.exists()){
+                    file.mkdirs();
+                }
+                QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+            }else{
+                int index = visitorApplyDb.getManagerIndex()+1;
+                visitorApplyDb.setManagerIndex(index);
+                messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getManagerId().split(",")[index])));
             }
-            QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
+            visitorApplyReview.setReviewType("02");
         }else{
             if(visitorApplyDb.getStatus().equals(VisitorStatusEnum.总经理审核.getCode())){
                 visitorApplyDb.setStatus(VisitorStatusEnum.已审核.getCode());
@@ -562,9 +573,17 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
                 }
                 QRCodeGenerator.generateQRCode(doorDetailUrl+"?applyId="+cmd.getApplyId(),file+File.separator+visitorApplyDb.getApplyCode()+".png",400,400);
             }else{
-                visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
-                visitorApplyReview.setReviewType("03");
-                messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
+                if(visitorApplyDb.getManagerIndex()+1 == visitorApplyDb.getManagerId().split(",").length){
+                    visitorApplyDb.setStatus(VisitorStatusEnum.总经理审核.getCode());
+                    visitorApplyReview.setReviewType("03");
+                    messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getLeaderId())));
+                }else{
+                    int index = visitorApplyDb.getManagerIndex()+1;
+                    visitorApplyDb.setManagerIndex(index);
+                    visitorApplyReview.setReviewType("02");
+                    messageSendService.sendNoticeToUser(auditTemplateId,"访客"+visitorApplyDb.getVisitorName()+"提交了一条预约申请，编号为"+visitorApplyDb.getApplyCode()+"请及时审核！", Arrays.asList(Long.valueOf(visitorApplyDb.getManagerId().split(",")[index])));
+                }
+
             }
         }
         visitorApplyReview.setApplyId(cmd.getApplyId());

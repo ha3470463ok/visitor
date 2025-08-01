@@ -144,7 +144,8 @@ qr:
   imgUrl: http://localhost:18080
 
 sms:
-  apikey: N136747076f
+  # 后缀加1防使用短信
+  apikey: N136747076f1
   secret: 136747cae1dc24c6a
   signId: 242114
   resultTemplateId: 279812

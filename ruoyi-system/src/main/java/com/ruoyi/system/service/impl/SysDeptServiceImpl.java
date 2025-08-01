@@ -3,6 +3,7 @@ package com.ruoyi.system.service.impl;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.github.pagehelper.util.StringUtil;
 import com.ruoyi.system.cmd.SysDeptTreeCmd;
 import com.ruoyi.system.mapper.SysUserMapper;
 import org.apache.commons.compress.utils.Lists;
@@ -134,7 +135,14 @@ public class SysDeptServiceImpl implements ISysDeptService
     @Override
     public SysDept selectDeptById(Long deptId)
     {
-        return deptMapper.selectDeptById(deptId);
+        SysDept sysDept = deptMapper.selectDeptById(deptId);
+        if(StringUtil.isNotEmpty(sysDept.getLeader())){
+            sysDept.setLeaders(Arrays.stream (sysDept.getLeader().split (","))
+                    .map (String::trim) // 去除每个元素的前后空格
+                    .map (Long::parseLong) // 转换为 Long 类型
+                    .collect (Collectors.toList ()));
+        }
+        return sysDept;
     }
 
     /**
@@ -249,6 +257,11 @@ public class SysDeptServiceImpl implements ISysDeptService
             String oldAncestors = oldDept.getAncestors();
             dept.setAncestors(newAncestors);
             updateDeptChildren(dept.getDeptId(), newAncestors, oldAncestors);
+        }
+        if(!CollectionUtils.isEmpty(dept.getLeaders())){
+            dept.setLeader(dept.getLeaders().stream()
+                    .map(l -> l == null ? "" : l.toString())  // 处理null值
+                    .collect(Collectors.joining(",")));
         }
         int result = deptMapper.updateDept(dept);
         if (UserConstants.DEPT_NORMAL.equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())

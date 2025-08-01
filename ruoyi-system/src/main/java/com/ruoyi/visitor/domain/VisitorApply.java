@@ -105,8 +105,11 @@ public class VisitorApply implements Serializable
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
+    @ApiModelProperty("主管次序")
+    private Integer managerIndex;
+
     @ApiModelProperty("主管id")
-    private Long managerId;
+    private String managerId;
 
     @ApiModelProperty("openId")
     private String openId;
