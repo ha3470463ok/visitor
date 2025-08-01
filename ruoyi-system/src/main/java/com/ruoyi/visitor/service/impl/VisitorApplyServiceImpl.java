@@ -829,7 +829,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         for (int i = 1; i <= days; i++) {
             Date startTime = DateUtil.offset(DateUtil.beginOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
             Date endTime = DateUtil.offset(DateUtil.endOfDay(DateUtil.beginOfMonth(new Date())), DateField.DAY_OF_MONTH, i - 1);
-            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).map(VisitorApply::getVisitorNumber).count();
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).mapToInt(VisitorApply::getVisitorNumber).sum();
             dateList.add(DateUtil.format(startTime,"MM-dd"));
             numList.add(num);
         }
@@ -850,7 +850,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         for (int i = 1; i <= 7; i++) {
             Date startTime = DateUtil.offsetDay(DateUtil.beginOfDay(new Date()),i - 7);
             Date endTime = DateUtil.offsetDay(DateUtil.endOfDay(new Date()),i - 7);
-            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).map(VisitorApply::getVisitorNumber).count();
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startTime) && f.getAppointmentTime().before(endTime)).mapToInt(VisitorApply::getVisitorNumber).sum();
             dateList.add(DateUtil.format(DateUtil.offset(new Date(),DateField.DAY_OF_MONTH,i-7),"MM-dd"));
             numList.add(num);
         }
@@ -872,7 +872,7 @@ public class VisitorApplyServiceImpl extends ServiceImpl<VisitorApplyMapper,Visi
         for (int i = 0; i <= days; i++) {
             Date startDate = DateUtil.offsetDay(DateUtil.parse(startTime,"yyyy-MM-dd HH:mm:ss"),i);
             Date endDate = DateUtil.endOfDay(startDate);
-            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startDate) && f.getAppointmentTime().before(endDate)).map(VisitorApply::getVisitorNumber).count();
+            long num = monthList.stream().filter(f -> f.getAppointmentTime().after(startDate) && f.getAppointmentTime().before(endDate)).mapToInt(VisitorApply::getVisitorNumber).sum();
             dateList.add(DateUtil.format(startDate,"MM-dd"));
             numList.add(num);
         }
